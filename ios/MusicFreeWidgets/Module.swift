@@ -13,8 +13,10 @@ import ActivityKit
 ///（模块缺失时 JS 侧静默 no-op）。
 ///
 /// JS 侧的调用约定（src/core/liveActivityLyrics.ts）：
-///   startActivity(title, artist, currentLine, nextLine, startedAtMs, durationSec)
-///   updateActivity(currentLine, nextLine, startedAtMs, durationSec)
+///   startActivity(title, artist, currentLine, currentLineTrans, nextLine, nextLineTrans, startedAtMs, durationSec)
+///   updateActivity(currentLine, currentLineTrans, nextLine, nextLineTrans, startedAtMs, durationSec, isPlaying)
+///   （expo-modules-core 的 Function 在此版本最多接受 8 个参数，
+///   startActivity 绝不能再加第 9 个，见 #58 构建失败）
 ///   endActivity()
 ///   areActivitiesEnabled() -> Bool
 public class ReactNativeWidgetExtensionModule: Module {
@@ -38,8 +40,7 @@ public class ReactNativeWidgetExtensionModule: Module {
                 nextLine: String,
                 nextLineTrans: String,
                 startedAtMs: Double,
-                durationSec: Double,
-                isPlaying: Bool
+                durationSec: Double
             ) -> Bool in
             if #available(iOS 16.2, *) {
                 let startedAt = Date(timeIntervalSince1970: startedAtMs / 1000)
@@ -47,6 +48,8 @@ public class ReactNativeWidgetExtensionModule: Module {
                     title: title,
                     artist: artist
                 )
+                // start 只在播放时调，isPlaying 固定 true（Function
+                // 最多 8 个参数，isPlaying 不能再占一个，见 #58）。
                 let contentState = LyricsLiveActivityAttributes.ContentState(
                     currentLine: currentLine,
                     currentLineTrans: currentLineTrans,
@@ -54,7 +57,7 @@ public class ReactNativeWidgetExtensionModule: Module {
                     nextLineTrans: nextLineTrans,
                     startedAt: startedAt,
                     duration: max(durationSec, 0),
-                    isPlaying: isPlaying
+                    isPlaying: true
                 )
                 // 2 分钟后标记为过期：App 被杀掉后灵动岛很快消失；
                 // 活着时每次歌词更新都会把过期时间往后推，不会误杀。

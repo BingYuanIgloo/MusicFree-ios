@@ -14,8 +14,8 @@ import { NativeModules } from "react-native";
  *
  * 原生侧约定见 ios/MusicFreeWidgets/Module.swift：
  *   areActivitiesEnabled() -> Bool
- *   startActivity(title, artist, currentLine, nextLine, startedAtMs, durationSec, isPlaying)
- *   updateActivity(currentLine, nextLine, startedAtMs, durationSec, isPlaying)
+ *   startActivity(title, artist, currentLine, currentLineTrans, nextLine, nextLineTrans, startedAtMs, durationSec)
+ *   updateActivity(currentLine, currentLineTrans, nextLine, nextLineTrans, startedAtMs, durationSec, isPlaying)
  *   endActivity()
  *
  * 调用节奏：只在歌词行变化时 update（iOS 18 起应用内更新会被
@@ -26,6 +26,9 @@ import { NativeModules } from "react-native";
 
 interface IWidgetExtensionModule {
     areActivitiesEnabled: () => boolean;
+    // 注意：expo-modules-core 的 Function 在此版本最多接受 8 个参数，
+    // startActivity 绝不能再加第 9 个（#58 因此构建失败）。
+    // isPlaying 不经过 start 传：原生侧 start 时固定为 true。
     startActivity: (
         title: string,
         artist: string,
@@ -35,7 +38,6 @@ interface IWidgetExtensionModule {
         nextLineTrans: string,
         startedAtMs: number,
         durationSec: number,
-        isPlaying: boolean,
     ) => boolean;
     updateActivity: (
         currentLine: string,
@@ -142,7 +144,6 @@ export function startLyricsLiveActivity(
     nextLineTrans: string,
     startedAtMs: number,
     durationSec: number,
-    isPlaying: boolean,
 ): void {
     const mod = getModule();
     if (!mod) {
@@ -160,12 +161,12 @@ export function startLyricsLiveActivity(
             truncate(nextLineTrans),
             startedAtMs,
             Math.max(durationSec, 0),
-            isPlaying,
         );
         if (ok) {
             activityActive = true;
             lastSentLine = currentLine;
-            lastSentIsPlaying = isPlaying;
+            // start 只在播放时调，原生侧 isPlaying 固定为 true。
+            lastSentIsPlaying = true;
         } else {
             activityActive = false;
         }

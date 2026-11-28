@@ -67,12 +67,21 @@ module.exports = async function () {
     // 行没变就不推，省更新预算。
     const headlessLyricStore = getOrCreateMMKV("lyric.liveActivity");
     let lastHeadlessLyricLine = "";
+    // 后台是否在播（PlaybackState 事件维护；进度事件也会把它置 true，
+    // 防止服务启动时错过 Playing 事件）。不播时不推岛，否则暂停后
+    // 心跳还会把岛推回来，锁屏进度条就一直跑。
+    let headlessPlaying = false;
     // 上次成功推岛的时间。歌词行很久不变（前奏/间奏长）时也要定期
     // 推一次，只为把活动的过期时间往后推，不然 2 分钟无更新活动
     // 就过期，灵动岛会把岛收掉，只剩锁屏横幅。
     let lastHeadlessPushTime = 0;
     const HEADLESS_HEARTBEAT_MS = 45000;
     const headlessSyncLyric = (position: number, duration: number) => {
+        // 不播就不推（暂停/未播时进度事件停发，但 5 秒兜底定时器还会调
+        // 这里；不挡的话心跳会把岛推回来）。
+        if (!headlessPlaying) {
+            return;
+        }
         try {
             const raw = headlessLyricStore.getString("current");
             if (!raw) {
@@ -143,7 +152,6 @@ module.exports = async function () {
                 nxt.trans,
                 Date.now() - position * 1000,
                 duration,
-                true,
             );
         } catch {
             // 解析失败就跳过，不影响播放。
@@ -156,11 +164,16 @@ module.exports = async function () {
     RNTrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, () => {
         lastHeadlessLyricLine = "";
         lastHeadlessPushTime = 0;
+        // 新歌未必在播（切歌时可能正暂停），先置 false，Playing
+        // 事件或进度事件会再把它置 true。
+        headlessPlaying = false;
         endLyricsLiveActivity();
     });
 
     RNTrackPlayer.addEventListener(Event.PlaybackProgressUpdated, evt => {
         PersistStatus.set("music.progress", evt.position);
+        // 进度在走＝正在播（服务启动时可能错过 Playing 事件，这里补上）。
+        headlessPlaying = true;
         headlessSyncLyric(evt.position ?? 0, evt.duration ?? 0);
     });
 
@@ -175,19 +188,19 @@ module.exports = async function () {
     }, 5000);
 
     // 播完 / 队列结束：后台也收掉灵动岛，不然锁屏留一首卡在最后的歌。
-    RNTrackPlayer.addEventListener(Event.PlaybackState, async ({ state }) => {
-        if (state === State.Stopped) {
+    RNTrackPlayer.addEventListener(Event.PlaybackState, ({ state }) => {
+        if (state === State.Playing) {
+            headlessPlaying = true;
+        } else if (state === State.Stopped) {
+            headlessPlaying = false;
             lastHeadlessLyricLine = "";
             endLyricsLiveActivity();
         } else if (state === State.Paused) {
-            // 暂停在曲末＝播完：收岛；中途暂停不收（点播放可恢复）。
-            try {
-                const { position, duration } = await RNTrackPlayer.getProgress();
-                if (duration > 0 && position >= duration - 1.5) {
-                    lastHeadlessLyricLine = "";
-                    endLyricsLiveActivity();
-                }
-            } catch {}
+            // 点暂停就收掉岛（跟主线程一致：停播后岛不应该留在主屏幕
+            // /锁屏上，进度条也不该继续跑）。
+            headlessPlaying = false;
+            lastHeadlessLyricLine = "";
+            endLyricsLiveActivity();
         }
     });
     RNTrackPlayer.addEventListener(Event.PlaybackQueueEnded, () => {

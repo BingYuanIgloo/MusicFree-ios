@@ -206,6 +206,24 @@ class LyricManager implements IInjectable {
             endLyricsLiveActivity();
             return;
         }
+        // 没在播就不要启动岛（启动时恢复上首歌的歌词也会走到这里，
+        // 没这个门，打开 App 没播歌岛也直接出现；锁屏进度条是按
+        // 墙钟走的，没播它也自己跑）。旗标可能 stale（App 重启后
+        // 播放已恢复但还没收到 Playing 事件），再查一次真实状态。
+        if (!this.lastPlaybackPlaying) {
+            try {
+                const playbackState = await RNTrackPlayer.getPlaybackState();
+                if (playbackState?.state === State.Playing) {
+                    this.lastPlaybackPlaying = true;
+                } else {
+                    endLyricsLiveActivity();
+                    return;
+                }
+            } catch {
+                endLyricsLiveActivity();
+                return;
+            }
+        }
         const musicItem = this.trackPlayer.currentMusic;
         if (!musicItem) {
             endLyricsLiveActivity();
@@ -282,7 +300,6 @@ class LyricManager implements IInjectable {
             nextLineTrans,
             startedAtMs,
             durationSec,
-            this.lastPlaybackPlaying,
         );
     }
 
