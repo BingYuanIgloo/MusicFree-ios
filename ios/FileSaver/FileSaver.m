@@ -85,7 +85,7 @@ RCT_EXPORT_METHOD(copyFileToURL:(NSString *)sourcePath
     NSFileManager *fm = [NSFileManager defaultManager];
     // 先删掉保存框当时拷过去的占位空文件，再拷真的文件进去。
     [fm removeItemAtURL:destURL error:nil];
-    BOOL ok = [fm copyItemAtPath:sourcePath toURL:destURL error:&error];
+    BOOL ok = [fm copyItemAtURL:[NSURL fileURLWithPath:sourcePath] toURL:destURL error:&error];
     if (access) [destURL stopAccessingSecurityScopedResource];
     if (ok) {
       resolve(@(YES));

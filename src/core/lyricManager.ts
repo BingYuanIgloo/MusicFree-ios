@@ -160,8 +160,8 @@ class LyricManager implements IInjectable {
         });
 
         // 播放状态一变就处理灵动岛（单岛模式：歌词岛就是播放器）。
-        // 暂停时岛留着（显示暂停态，点播放可恢复）；停止时才结束
-        // 活动。每次都重同步一次，让播放按钮图标跟着状态翻。
+        // 暂停 / 停止都收掉岛（停播后岛不应该留在主屏幕）；播放时
+        // 重新同步，让播放按钮图标跟着状态翻。
         RNTrackPlayer.addEventListener(Event.PlaybackState, ({ state }) => {
             if (state === State.Stopped) {
                 this.lastPlaybackPlaying = false;
@@ -171,15 +171,8 @@ class LyricManager implements IInjectable {
                 this.syncLiveActivity();
             } else if (state === State.Paused) {
                 this.lastPlaybackPlaying = false;
-                // 暂停在曲末（进度已到时长）：这首已经播完，不是中途暂停，
-                // 岛留着就是“没播也有歌词条”。直接收掉；中途暂停不受影响。
-                const pos = this.lastProgress.position || 0;
-                const dur = this.lastProgress.duration || 0;
-                if (dur > 0 && pos >= dur - 1.5) {
-                    endLyricsLiveActivity();
-                    return;
-                }
-                this.syncLiveActivity();
+                // 点暂停就收掉岛（用户要求：停播后岛不应该留在主屏幕）。
+                endLyricsLiveActivity();
             }
         });
 
@@ -202,8 +195,10 @@ class LyricManager implements IInjectable {
 
     /**
      * 把当前歌词行同步到灵动岛 / 锁屏 Live Activity。
-     * 开关关着、没在播、无歌词行、系统关了 Live Activities 时，
-     * 结束活动（如果有）。设置页和歌词面板的开关也调这个方法，
+     * 开关关着、没在播、系统关了 Live Activities 时，结束活动
+     * （如果有）。没歌词行时也启动活动（歌词行空着，只显示歌名
+     * /歌手），歌词到了再更新——否则系统岛先出来、我们的岛后出
+     * 来，iOS 就显示两个岛。设置页和歌词面板的开关也调这个方法，
      * 这样开关当时就能立即生效，不用等下一行歌词。
      */
     async syncLiveActivity() {
@@ -212,11 +207,14 @@ class LyricManager implements IInjectable {
             return;
         }
         const musicItem = this.trackPlayer.currentMusic;
-        const currentLyricItem = getDefaultStore().get(currentLyricItemAtom);
-        if (!musicItem || !currentLyricItem) {
+        if (!musicItem) {
             endLyricsLiveActivity();
             return;
         }
+        // 没有歌词行时也要先启动岛（只显示歌名/歌手，歌词行空着），
+        // 否则系统岛先出来、我们的岛后出来，iOS 就显示两个岛。
+        // 歌词到了之后下一次 sync 会用同一活动更新。
+        const currentLyricItem = getDefaultStore().get(currentLyricItemAtom);
         // 不再用 areActivitiesEnabled() 挡门：系统开关关着时原生
         // Activity.request 会直接失败（已在原生侧捕获打印），
         // 开关开着时这里必须放行，不能因授权查询返回 false 就
@@ -243,7 +241,9 @@ class LyricManager implements IInjectable {
 
         const cur = splitItem(currentLyricItem);
         const items = this.lyricParser?.getLyricItems() ?? [];
-        const nxt = splitItem(items[currentLyricItem.index + 1]);
+        const nxt = currentLyricItem
+            ? splitItem(items[currentLyricItem.index + 1])
+            : { main: "", trans: "" };
         const currentLine = cur.main;
         const currentLineTrans = cur.trans;
         const nextLine = nxt.main;
