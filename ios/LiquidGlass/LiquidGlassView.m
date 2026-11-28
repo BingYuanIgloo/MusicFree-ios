@@ -84,9 +84,9 @@ RCT_EXPORT_MODULE(LiquidGlassView)
     return [[LiquidGlassView alloc] init];
 }
 
-RCT_EXPORT_VIEW_PROPERTY(glassTint, UIColor, LiquidGlassView)
-RCT_EXPORT_VIEW_PROPERTY(glassFallbackColor, UIColor, LiquidGlassView)
-RCT_EXPORT_VIEW_PROPERTY(glassCornerRadius, CGFloat, LiquidGlassView)
-RCT_EXPORT_VIEW_PROPERTY(glassInteractive, BOOL, LiquidGlassView)
+RCT_EXPORT_VIEW_PROPERTY(glassTint, UIColor)
+RCT_EXPORT_VIEW_PROPERTY(glassFallbackColor, UIColor)
+RCT_EXPORT_VIEW_PROPERTY(glassCornerRadius, CGFloat)
+RCT_EXPORT_VIEW_PROPERTY(glassInteractive, BOOL)
 
 @end
