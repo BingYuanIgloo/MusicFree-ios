@@ -1,0 +1,22 @@
+name: Fix run63 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run63
+        run: python3 .github/scripts/fix-run63.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run63 fix: Liquid Glass (native UIGlassEffect view + tint prop, fallback solid colour below iOS 26); glass on MusicBar capsule, bottom tab bar and buttons, each tinted with its own colour"
+          git push
