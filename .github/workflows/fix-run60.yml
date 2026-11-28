@@ -1,0 +1,22 @@
+name: Fix run60 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run60
+        run: python3 .github/scripts/fix-run60.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run60 fix: use @react-native-clipboard/clipboard in appDiagnostics (expo-clipboard not installed, #59 build failed at Metro bundling)"
+          git push
