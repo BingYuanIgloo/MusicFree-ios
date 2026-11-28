@@ -14,7 +14,9 @@ import {
     StyleSheet,
     View,
 } from "react-native";
-import * as Clipboard from "expo-clipboard";
+// 复制用项目已有的 @react-native-clipboard/clipboard
+//（expo-clipboard 未安装，#59 构建失败于此）。
+import Clipboard from "@react-native-clipboard/clipboard";
 import rpx from "@/utils/rpx";
 import ThemeText from "@/components/base/themeText";
 import PanelBase from "../base/panelBase";
@@ -128,7 +130,7 @@ export default function AppDiagnostics() {
             Toast.warn("暂无日志");
             return;
         }
-        await Clipboard.setStringAsync(text);
+        Clipboard.setString(text);
         Toast.success("日志已复制");
     };
 
