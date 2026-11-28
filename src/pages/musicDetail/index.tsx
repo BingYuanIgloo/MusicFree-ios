@@ -32,7 +32,9 @@ export default function MusicDetail() {
     return (
         <>
             <Background />
-            <SafeAreaView edges={["bottom"]} style={[globalStyle.fwflex1, { paddingTop: topInset }]}>
+            {/* 底部安全区不留边（同 Home）：留边会在播放控制下方留一条可见的条带。
+                Background 已铺满全屏，底边直接透出主题背景+模糊封面。 */}
+            <SafeAreaView edges={[]} style={[globalStyle.fwflex1, { paddingTop: topInset }]}>
                 <StatusBar backgroundColor={"transparent"} />
                 <View style={style.bodyWrapper}>
                     <View style={globalStyle.flex1}>

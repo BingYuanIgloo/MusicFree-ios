@@ -18,6 +18,7 @@ import StatusBar from "@/components/base/statusBar";
 import NoPlugin from "../../components/base/noPlugin";
 import { useI18N } from "@/core/i18n";
 import useStableTopInset from "@/hooks/useStableTopInset";
+import useColors from "@/hooks/useColors";
 
 export default function () {
     const [pageStatus, setPageStatus] = useAtom(pageStatusAtom);
@@ -25,6 +26,7 @@ export default function () {
     const setSearchResultsState = useSetAtom(searchResultsAtom);
     const { t } = useI18N();
     const topInset = useStableTopInset();
+    const colors = useColors();
 
     useEffect(() => {
         setSearchResultsState(initSearchResults);
@@ -35,7 +37,17 @@ export default function () {
     }, []);
 
     return (
-        <SafeAreaView edges={[]} style={[style.wrapper, { paddingTop: topInset }]}>
+        <SafeAreaView
+            edges={[]}
+            style={[
+                style.wrapper,
+                {
+                    paddingTop: topInset,
+                    backgroundColor: colors?.pageBackground ?? "#fafafa",
+                },
+            ]}>
+            {/* 外层必须有不透明的主题背景：之前是透明的，转场时底层/默认背景
+                透出来就是一次闪屏；顶部 padding 已用 59 保底的稳定值。 */}
             <StatusBar />
             <NavBar />
             <SafeAreaView edges={["left", "right"]} style={style.wrapper}>

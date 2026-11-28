@@ -118,7 +118,6 @@ async function resume(
     /** 恢复插件：逐个串行安装。
      * 之前是并发 + Promise.all：installPluginFromUrl 内部先快照插件列表、再整体写回，
      * 两个安装重叠时后写回的会丢掉先装好的插件，导致导入静默缺失。 */
-    const validPlugins = PluginManager.getEnabledPlugins();
     const resumeResults: Array<{
         srcUrl: string;
         success: boolean;
@@ -146,6 +145,9 @@ async function resume(
         if (alreadyInstalled) {
             continue;
         }
+        // 每轮都重新取一次已装列表：本轮刚装好的插件，后面再遇到
+        // 同源条目要认出来，否则快照是旧的会重复装/误判。
+        const validPlugins = PluginManager.getEnabledPlugins();
         // 安装失败重试一次（临时网络抖动很常见），两次都失败才记失败。
         let lastError: any = null;
         let installed = false;

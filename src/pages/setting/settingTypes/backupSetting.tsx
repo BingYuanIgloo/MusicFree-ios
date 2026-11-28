@@ -105,8 +105,24 @@ export default function BackupSetting() {
                         await delay(300, false);
                         return Backup.resume(result, resumeMode);
                     },
-                    onResolve(_, hideDialog) {
-                        Toast.success(t("toast.resumeSuccess"));
+                    onResolve(results, hideDialog) {
+                        // 恢复结果里带 srcUrl 的是插件安装结果；有失败就
+                        // 明说，别只报成功让用户以为全加上了。
+                        const pluginResults = (
+                            Array.isArray(results) ? results : []
+                        ).filter(
+                            (r: any) => r && typeof r.srcUrl === "string",
+                        );
+                        const failed = pluginResults.filter(
+                            (r: any) => !r.success,
+                        );
+                        if (failed.length > 0) {
+                            Toast.warn(
+                                `插件恢复：${pluginResults.length - failed.length} 成功，${failed.length} 失败（${failed[0]?.srcUrl ?? ""} 等）`,
+                            );
+                        } else {
+                            Toast.success(t("toast.resumeSuccess"));
+                        }
                         hideDialog();
                         resolve(true);
                     },

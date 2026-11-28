@@ -274,8 +274,11 @@ class PluginManager implements IPluginManager, IInjectable {
         config?: IInstallPluginConfig,
     ): Promise<IInstallPluginResult> {
         try {
+            // 插件安装必须等满 30 秒：慢源（GitHub/jsdelivr）在弱网下
+            // 几秒就失败会导致备份恢复丢插件；不要依赖全局默认值。
             const funcCode = (
                 await axios.get(url, {
+                    timeout: 30000,
                     headers: {
                         "Cache-Control": "no-cache",
                         Pragma: "no-cache",
