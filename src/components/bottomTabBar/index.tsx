@@ -7,6 +7,8 @@ import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
+import GlassView from "@/components/glassView";
+import { StyleSheet } from "react-native";
 
 /**
  * 底栏（替代原来的左侧抽屉）。
@@ -23,17 +25,25 @@ export default function BottomTabBar() {
     const isHome = route.name === ROUTE_PATH.HOME;
     const isMine = route.name === ROUTE_PATH.MINE;
 
+    const tabBarColor =
+        colors.tabBar ?? colors.pageBackground ?? "#fafafa";
     return (
         <View
             style={[
                 style.bar,
                 {
-                    backgroundColor:
-                        colors.tabBar ?? colors.pageBackground ?? "#fafafa",
+                    // 底栏底色改透明，玻璃层做背景（着色=它自己的颜色）。
+                    backgroundColor: "transparent",
                     paddingBottom: insets.bottom,
                     borderTopColor: colors.divider,
                 },
             ]}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={tabBarColor}
+                fallbackColor={tabBarColor}
+                cornerRadius={0}
+            />
             <Pressable
                 style={style.tab}
                 onPress={() => {

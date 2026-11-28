@@ -11,6 +11,7 @@ import TrackPlayer, { useCurrentMusic, useMusicState, useProgress } from "@/core
 import { musicIsPaused } from "@/utils/trackUtils";
 import MusicInfo from "./musicInfo";
 import Icon from "@/components/base/icon.tsx";
+import GlassView from "@/components/glassView";
 
 function CircularPlayBtn() {
     const progress = useProgress();
@@ -84,7 +85,8 @@ function MusicBar() {
                     style={[
                         style.wrapper,
                         {
-                            backgroundColor: colors.musicBar,
+                            // 胶囊底色改透明，玻璃层做背景（着色=它自己的颜色）。
+                            backgroundColor: "transparent",
                             paddingRight: safeAreaInsets.right + rpx(24),
                         },
                     ]}
@@ -94,6 +96,12 @@ function MusicBar() {
                     //     navigate(ROUTE_PATH.MUSIC_DETAIL);
                     // }}
                 >
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.musicBar}
+                        fallbackColor={colors.musicBar}
+                        cornerRadius={rpx(66)}
+                    />
                     <MusicInfo musicItem={musicItem} />
                     <View style={style.actionGroup}>
                         <CircularPlayBtn />

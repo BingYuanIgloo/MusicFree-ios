@@ -57,6 +57,9 @@ target 'MusicFree' do
   # 本地原生模块：苹果文件管理器保存（下载 / 备份导出用）。
   pod 'FileSaver', :path => './FileSaver'
 
+  # 本地原生模块：iOS 26 液态玻璃背景（UIGlassEffect），iOS 26 以下回落纯色。
+  pod 'LiquidGlass', :path => './LiquidGlass'
+
   if ENV['EXPO_USE_COMMUNITY_AUTOLINKING'] == '1'
     config_command = ['node', '-e', "process.argv=['', '', 'config'];require('@react-native-community/cli').run()"];
   else

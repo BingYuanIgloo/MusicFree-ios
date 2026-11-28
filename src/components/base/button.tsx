@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import useColors from "@/hooks/useColors.ts";
 import ThemeText from "@/components/base/themeText.tsx";
+import GlassView from "@/components/glassView";
 import React from "react";
 import rpx from "@/utils/rpx.ts";
 
@@ -19,6 +20,8 @@ export function Button(props: {
     const { type = "normal", text, style, onPress } = props;
     const colors = useColors();
 
+    const bgColor =
+        type === "normal" ? colors.placeholder : colors.primary;
     return (
         <TouchableOpacity
             activeOpacity={0.6}
@@ -26,11 +29,17 @@ export function Button(props: {
             style={[
                 styles.bottomBtn,
                 {
-                    backgroundColor:
-                        type === "normal" ? colors.placeholder : colors.primary,
+                    // 按钮底色改透明，玻璃层做背景（着色=它自己的颜色）。
+                    backgroundColor: "transparent",
                 },
                 style,
             ]}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={bgColor}
+                fallbackColor={bgColor}
+                cornerRadius={rpx(8)}
+            />
             <ThemeText color={type === "normal" ? undefined : "white"}>
                 {text}
             </ThemeText>
