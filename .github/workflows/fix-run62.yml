@@ -1,0 +1,22 @@
+name: Fix run62 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run62
+        run: python3 .github/scripts/fix-run62.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run62 fix: drawer -> bottom tab bar (Home / Mine full-screen), remove hamburger, draggable bottom-sheet panels (grabber + Pan to dismiss)"
+          git push
