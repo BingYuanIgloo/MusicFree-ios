@@ -1,0 +1,22 @@
+name: Fix run65 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run65
+        run: python3 .github/scripts/fix-run65.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run65 fix: remove duplicate StyleSheet import in bottomTabBar/index.tsx (line 11) that broke build #62 Metro bundling"
+          git push
