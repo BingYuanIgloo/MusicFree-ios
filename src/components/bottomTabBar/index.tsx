@@ -8,7 +8,6 @@ import useColors from "@/hooks/useColors";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
 import GlassView from "@/components/glassView";
-import { StyleSheet } from "react-native";
 
 /**
  * 底栏（替代原来的左侧抽屉）。
