@@ -10,6 +10,8 @@ LogBox.ignoreLogs([
 export const ROUTE_PATH = {
     /** 主页 */
     HOME: "home",
+    /** 我的（设置/插件，全屏页，底栏切换） */
+    MINE: "mine",
     /** 音乐播放页 */
     MUSIC_DETAIL: "music-detail",
     /** 搜索页 */
@@ -55,6 +57,7 @@ type RouterParamsBase = Record<RoutePaths, any>;
 /** 路由参数 */
 interface RouterParams extends RouterParamsBase {
     home: undefined;
+    mine: undefined;
     "music-detail": undefined;
     "search-page": undefined;
     "local-sheet-detail": {

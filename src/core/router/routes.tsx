@@ -1,4 +1,5 @@
 import Home from "@/pages/home";
+import Mine from "@/pages/mine";
 import MusicDetail from "@/pages/musicDetail";
 import TopList from "@/pages/topList";
 import TopListDetail from "@/pages/topListDetail";
@@ -32,6 +33,10 @@ export const routes: Array<IRoutes> = [
     {
         path: ROUTE_PATH.HOME,
         component: Home,
+    },
+    {
+        path: ROUTE_PATH.MINE,
+        component: Mine,
     },
     {
         path: ROUTE_PATH.MUSIC_DETAIL,

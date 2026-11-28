@@ -22,6 +22,7 @@ import Animated, {
     withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { panelInfoStore } from "../usePanel";
 
 const ANIMATION_EASING: EasingFunction = Easing.out(Easing.exp);
@@ -48,6 +49,23 @@ export default function (props: IPanelBaseProps) {
         positionMethod = "bottom",
     } = props;
     const snapPoint = useSharedValue(0);
+    // 下拉手势的位移（只允许往下拉，正值）。
+    const dragY = useSharedValue(0);
+    // 底部弹层可拉：拉住顶部把手往下拉，拉够远或甩得够快就关闭，
+    // 否则弹回。关闭走 snapPoint->0 的老路径，遮罩点按、返回键
+    // 的关闭回调和卸载逻辑都不变。
+    const dragGesture = Gesture.Pan()
+        .onUpdate(e => {
+            dragY.value = Math.max(0, e.translationY);
+        })
+        .onEnd(e => {
+            if (dragY.value > 120 || e.velocityY > 800) {
+                dragY.value = 0;
+                snapPoint.value = withTiming(0, timingConfig);
+            } else {
+                dragY.value = withTiming(0, { duration: 200 });
+            }
+        });
    
     const colors = useColors();
     const [loading, setLoading] = useState(true); // 是否处于弹出状态
@@ -118,7 +136,9 @@ export default function (props: IPanelBaseProps) {
             transform: [
                 orientation === "vertical"
                     ? {
-                        translateY: (1 - snapPoint.value) * useAnimatedBase,
+                        translateY:
+                            (1 - snapPoint.value) * useAnimatedBase +
+                            dragY.value,
                     }
                     : {
                         translateX: (1 - snapPoint.value) * useAnimatedBase,
@@ -179,6 +199,18 @@ export default function (props: IPanelBaseProps) {
                 },
                 panelAnimated,
             ]}>
+            {positionMethod !== "top" ? (
+                <GestureDetector gesture={dragGesture}>
+                    <View style={style.handle}>
+                        <View
+                            style={[
+                                style.handleBar,
+                                { backgroundColor: colors.divider },
+                            ]}
+                        />
+                    </View>
+                </GestureDetector>
+            ) : null}
             {renderBody(loading)}
         </Animated.View>
     );
@@ -231,6 +263,18 @@ const style = StyleSheet.create({
         borderTopLeftRadius: rpx(28),
         borderTopRightRadius: rpx(28),
         zIndex: 15010,
+    },
+    // 底部弹层的拖动把手（iOS 底 sheet 的小横条）：拉住它可下拉关闭。
+    handle: {
+        width: "100%",
+        alignItems: "center",
+        paddingTop: rpx(16),
+        paddingBottom: rpx(8),
+    },
+    handleBar: {
+        width: rpx(80),
+        height: rpx(8),
+        borderRadius: rpx(4),
     },
     kbContainer: {
         // flex: 1,

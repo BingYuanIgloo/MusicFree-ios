@@ -6,7 +6,6 @@ import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
 import ThemeText from "@/components/base/themeText";
 import Color from "color";
-import IconButton from "@/components/base/iconButton";
 import Icon from "@/components/base/icon.tsx";
 import { useI18N } from "@/core/i18n";
 
@@ -18,16 +17,7 @@ export default function NavBar() {
 
     return (
         <View style={styles.appbar}>
-            <IconButton
-                accessibilityLabel={t("home.openSidebar.a11y")}
-                name="bars-3"
-                style={styles.menu}
-                color={colors.text}
-                onPress={() => {
-                    navigation?.openDrawer();
-                }}
-            />
-
+            {/* 左上角抽屉按钮已移除：导航改由底栏切换。 */}
             <Pressable
                 style={[
                     styles.searchBar,
