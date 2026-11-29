@@ -182,13 +182,21 @@ jobs:
           sleep 5
           xcrun simctl io "$DEVICE" screenshot sim-shots/03-panel-playlist.png
           check_alive "playlist panel open"
+          # Second panel (run69): TimingClose takes no props and needs
+          # no queue/music, so it cannot fail for missing data — it
+          # exercises a second bottom-panel mount path (PanelBase +
+          # PanelHeader + Checkbox + countdown) with the same deep link.
+          xcrun simctl openurl "$DEVICE" "com.anonymous.musicfree://smoke/panel/TimingClose" || echo "WARN: simctl openurl failed (timingclose smoke skipped)"
+          sleep 5
+          xcrun simctl io "$DEVICE" screenshot sim-shots/04-panel-timingclose.png
+          check_alive "timing-close panel open"
           # Background cycle: terminate, then cold-relaunch (catches
           # crashes on restart after backgrounding).
           xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
           sleep 3
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
           sleep 10
-          xcrun simctl io "$DEVICE" screenshot sim-shots/04-relaunch.png
+          xcrun simctl io "$DEVICE" screenshot sim-shots/05-relaunch.png
           check_alive "background-cycle relaunch"
           # Device log: app lines for the last 5 minutes (non-fatal if
           # the log command is unavailable in this runtime).
@@ -200,10 +208,10 @@ jobs:
           # marker when it fires. Warn (do not fail) if the marker is
           # absent — console.log capture in Release is not guaranteed;
           # screenshot 03 is the visual evidence either way.
-          if grep -qi "smoke.*playlist" sim-shots/device.log; then
-            echo "SMOKE panel open confirmed in device log"
+          if grep -qi "smoke.*playlist" sim-shots/device.log && grep -qi "smoke.*timingclose" sim-shots/device.log; then
+            echo "SMOKE panel opens confirmed in device log"
           else
-            echo "WARN: no [smoke] panel marker in device log (check screenshot 03-panel-playlist.png)"
+            echo "WARN: missing [smoke] panel marker in device log (check screenshots 03-panel-playlist.png and 04-panel-timingclose.png)"
           fi
           ls -la sim-shots/
 
