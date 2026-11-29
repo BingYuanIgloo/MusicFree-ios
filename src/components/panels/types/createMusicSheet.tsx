@@ -1,7 +1,7 @@
 import { fontSizeConst } from "@/constants/uiConst";
 import useColors from "@/hooks/useColors";
 import rpx, { vmax } from "@/utils/rpx";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 
 import MusicSheet from "@/core/musicSheet";
@@ -25,6 +25,17 @@ export default function CreateMusicSheet(props: ICreateMusicSheetProps) {
     const [input, setInput] = useState("");
     const colors = useColors();
 
+    const inputRef = useRef<TextInput>(null);
+    // 面板滑入动画 250ms 进行中不要弹键盘：键盘升起会让
+    // KeyboardAvoidingView（behavior="height"）改高度、面板跳一下，
+    // 和搜索页转场中弹键盘闪屏是同一类问题。等动画走完再聚焦。
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            inputRef.current?.focus();
+        }, 350);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
         <PanelBase
             height={vmax(30)}
@@ -45,11 +56,11 @@ export default function CreateMusicSheet(props: ICreateMusicSheetProps) {
                         }}
                     />
                     <TextInput
+                        ref={inputRef}
                         value={input}
                         onChangeText={_ => {
                             setInput(_);
                         }}
-                        autoFocus
                         accessible
                         accessibilityLabel={t("panel.createMusicSheet.inputLabel")}
                         accessibilityHint={t("panel.createMusicSheet.title")}

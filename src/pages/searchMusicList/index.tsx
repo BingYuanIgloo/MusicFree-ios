@@ -9,8 +9,9 @@ import { useI18N } from "@/core/i18n";
 import { useParams } from "@/core/router";
 import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
-import React, { useState } from "react";
-import { StyleSheet } from "react-native";
+import React, { useCallback, useRef, useState } from "react";
+import { InteractionManager, StyleSheet, TextInput } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import SearchResult from "./searchResult";
 
 function filterMusic(query: string, musicList: IMusic.IMusicItem[]) {
@@ -32,6 +33,33 @@ export default function SearchMusicList() {
     const colors = useColors();
     const { t } = useI18N();
 
+    const inputRef = useRef<TextInput>(null);
+    const focusedRef = useRef(false);
+    // 键盘不要在转场动画进行中弹出来：动画中弹键盘会让整个页面
+    // 跳一下（闪屏）。和搜索页是同一类问题（run67 修了搜索页，
+    // 这里漏了）。等转场结束再聚焦，键盘随后滑出，页面已定。
+    useFocusEffect(
+        useCallback(() => {
+            focusedRef.current = false;
+            const task = InteractionManager.runAfterInteractions(() => {
+                if (!focusedRef.current) {
+                    focusedRef.current = true;
+                    inputRef.current?.focus();
+                }
+            });
+            const timer = setTimeout(() => {
+                if (!focusedRef.current) {
+                    focusedRef.current = true;
+                    inputRef.current?.focus();
+                }
+            }, 600);
+            return () => {
+                task.cancel();
+                clearTimeout(timer);
+            };
+        }, []),
+    );
+
     const onChangeSearch = (_: string) => {
         setQuery(_);
         // useTransition做优化
@@ -43,11 +71,11 @@ export default function SearchMusicList() {
             <StatusBar />
             <AppBar>
                 <Input
+                    ref={inputRef}
                     style={style.searchBar}
                     fontColor={colors.appBarText}
                     placeholder={t("searchMusicList.searchPlaceHolder")}
                     accessible
-                    autoFocus
                     accessibilityLabel="搜索框"
                     accessibilityHint={t("searchMusicList.searchLabel.a11y")}
                     value={query}

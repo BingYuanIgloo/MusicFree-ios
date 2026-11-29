@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import rpx, { vmax } from "@/utils/rpx";
 import { fontSizeConst } from "@/constants/uiConst";
@@ -36,6 +36,20 @@ export default function SimpleInput(props: ISimpleInputProps) {
     const [input, setInput] = useState("");
     const colors = useColors();
 
+    const inputRef = useRef<TextInput>(null);
+    // autoFocus 不要在面板滑入动画（250ms）进行中弹键盘：键盘升起
+    // + KeyboardAvoidingView（behavior="height"）改高度会让面板跳
+    // 一下，和搜索页转场闪屏同一类问题。等动画走完再聚焦。
+    useEffect(() => {
+        if (!autoFocus) {
+            return;
+        }
+        const timer = setTimeout(() => {
+            inputRef.current?.focus();
+        }, 350);
+        return () => clearTimeout(timer);
+    }, []);
+
     return (
         <PanelBase
             keyboardAvoidBehavior="height"
@@ -54,9 +68,9 @@ export default function SimpleInput(props: ISimpleInputProps) {
                     />
 
                     <TextInput
+                        ref={inputRef}
                         value={input}
                         accessible
-                        autoFocus={autoFocus}
                         accessibilityLabel={t("panel.simpleInput.inputLabel")}
                         accessibilityHint={placeholder}
                         onChangeText={_ => {

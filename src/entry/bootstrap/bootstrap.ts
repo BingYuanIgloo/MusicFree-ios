@@ -1,6 +1,7 @@
 import "react-native-get-random-values";
 
 import { getCurrentDialog, showDialog } from "@/components/dialogs/useDialog.ts";
+import { showPanel } from "@/components/panels/usePanel";
 import { ImgAsset } from "@/constants/assetsConst";
 import { emptyFunction, localPluginHash, supportLocalMediaType } from "@/constants/commonConst";
 import pathConst from "@/constants/pathConst";
@@ -240,6 +241,19 @@ async function extraMakeup() {
                     ),
                 );
                 Toast.success("安装成功~");
+            } else if (url.startsWith("com.anonymous.musicfree://smoke/panel/")) {
+                // 冒烟测试专用：模拟器里用 simctl openurl 直接打开指定
+                // 面板，验证面板渲染/覆盖（#67 的穿模修的就是播放列表
+                // 面板）。真机上没有入口，只有显式打开这个 URL 才会
+                // 触发；不要用作其它功能。注意 scheme 必须是已注册的
+                // com.anonymous.musicfree——musicfree:// 未在 Info.plist
+                // 注册，iOS 不会把它路由给 App（现有的 musicfree://install/
+                // 分支也因此从深链走不通）。
+                const name = url.slice("com.anonymous.musicfree://smoke/panel/".length);
+                if (name === "PlayList") {
+                    showPanel("PlayList");
+                    console.log("[smoke] opened panel PlayList");
+                }
             } else if (url.endsWith(".js")) {
                 PluginManager.installPluginFromLocalFile(url, {
                     notCheckVersion: Config.getConfig(
