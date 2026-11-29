@@ -1,0 +1,22 @@
+name: Fix run69 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run69
+        run: python3 .github/scripts/fix-run69.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run69 fix: search re-focus on return, theme Color() sanitize + colorPicker safe parse, assets empty-array guards, sheetTags guard; Liquid Glass on ActionButton/Fab/timingClose pills/plugin card/search field + 5 panel ListItem rows + edit-sheet Confirm via Button; panel bottom insets x8, panelBase top overshoot, musicListEditor/fileSelector bottom bars; lyric repeat-line freeze (foreground index + headless time), translation toggle syncs island (foreground + headless), lyricManager setupDone + syncSeq guards, Module.swift duplicate-activity cleanup, whitespace-translation merge guard, detail-page bare newline guard, smoke test opens TimingClose panel too"
+          git push
