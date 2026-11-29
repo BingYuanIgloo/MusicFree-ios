@@ -1,0 +1,22 @@
+name: Fix run66 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run66
+        run: python3 .github/scripts/fix-run66.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run66 fix: add missing View import to panelBase.tsx (run62 grabber handle used <View> without importing it — tapping any music list crashed with ReferenceError: Property 'View' doesn't exist)"
+          git push
