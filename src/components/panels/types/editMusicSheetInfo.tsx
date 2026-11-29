@@ -1,4 +1,5 @@
 import AppBar from "@/components/base/appBar.tsx";
+import { Button } from "@/components/base/button.tsx";
 import Image from "@/components/base/image.tsx";
 import Input from "@/components/base/input.tsx";
 import ThemeText from "@/components/base/themeText.tsx";
@@ -38,7 +39,7 @@ export default function EditMusicSheetInfo(props: IEditSheetDetailProps) {
             const result = await launchImageLibrary({
                 mediaType: "photo",
             });
-            const uri = result.assets?.[0].uri;
+            const uri = result.assets?.[0]?.uri;
             if (!uri) {
                 return;
             }
@@ -135,17 +136,12 @@ export default function EditMusicSheetInfo(props: IEditSheetDetailProps) {
                         }}
                     />
                 </View>
-                <TouchableOpacity
-                    activeOpacity={0.6}
+                <Button
+                    type={"primary"}
+                    text={t("common.confirm")}
+                    style={style.button}
                     onPress={onConfirm}
-                    style={[
-                        {
-                            backgroundColor: colors.primary,
-                        },
-                        style.button,
-                    ]}>
-                    <ThemeText color={"white"}>{t("common.confirm")}</ThemeText>
-                </TouchableOpacity>
+                />
             </VerticalSafeAreaView>
         </PanelFullscreen>
     );

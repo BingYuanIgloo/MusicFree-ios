@@ -96,7 +96,11 @@ export default function BackupSetting() {
             if (pickResult.canceled) {
                 return;
             }
-            const result = await readAsStringAsync(pickResult.assets[0].uri);
+            const pickedUri = pickResult.assets?.[0]?.uri;
+            if (!pickedUri) {
+                return;
+            }
+            const result = await readAsStringAsync(pickedUri);
             return new Promise(resolve => {
                 showDialog("LoadingDialog", {
                     title: t("backupAndResume.resumeFromLocalFile"),

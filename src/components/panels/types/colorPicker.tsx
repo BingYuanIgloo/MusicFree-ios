@@ -18,6 +18,16 @@ interface IColorPickerProps {
 
 const areaSize = rpx(420);
 
+/** 解析失败就回默认色：defaultColor 来自面板参数/持久化数据，
+ * 坏值不能在 useState 初始化里直接 throw（整个面板白屏）。 */
+function safeColor(value: string | undefined, fallback: string): Color {
+    try {
+        return Color(value ?? fallback);
+    } catch {
+        return Color(fallback);
+    }
+}
+
 export default function ColorPicker(props: IColorPickerProps) {
     const {
         onSelected,
@@ -27,19 +37,19 @@ export default function ColorPicker(props: IColorPickerProps) {
 
     const { t } = useI18N();
 
-    const [currentHue, setCurrentHue] = useState(Color(defaultColor).hue());
+    const [currentHue, setCurrentHue] = useState(safeColor(defaultColor, "#66ccff").hue());
     const [currentSaturation, setCurrentSaturation] = useState(
-        Color(defaultColor).saturationl(),
+        safeColor(defaultColor, "#66ccff").saturationl(),
     );
     const [currentLightness, setCurrentLightness] = useState(
-        Color(defaultColor).lightness(),
+        safeColor(defaultColor, "#66ccff").lightness(),
     );
     const [currentAlpha, setCurrentAlpha] = useState(
-        Color(defaultColor).alpha(),
+        safeColor(defaultColor, "#66ccff").alpha(),
     );
 
     const [inputValue, setInputValue] = useState(() =>
-        Color(defaultColor).rgb().hexa().toString()
+        safeColor(defaultColor, "#66ccff").rgb().hexa().toString()
     );
 
     const hueColor = useMemo(

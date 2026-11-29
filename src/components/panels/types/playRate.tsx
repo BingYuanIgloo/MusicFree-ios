@@ -34,6 +34,9 @@ export default function PlayRate(props: IPlayRateProps) {
                 <>
                     <PanelHeader title={i18n.t("panel.playRate.title")} hideButtons />
                     <ScrollView
+                        contentContainerStyle={{
+                            paddingBottom: safeAreaInsets.bottom,
+                        }}
                         style={[
                             style.body,
                             { marginBottom: 0 },

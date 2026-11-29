@@ -3,6 +3,7 @@ import Icon from "@/components/base/icon.tsx";
 import IconButton from "@/components/base/iconButton";
 import Input from "@/components/base/input";
 import Button from "@/components/base/textButton.tsx";
+import GlassView from "@/components/glassView";
 import { iconSizeConst } from "@/constants/uiConst";
 import { useI18N } from "@/core/i18n";
 import useColors from "@/hooks/useColors";
@@ -30,21 +31,26 @@ export default function NavBar() {
     const setSearchResultsState = useSetAtom(searchResultsAtom);
     const { t } = useI18N();
     const inputRef = useRef<TextInput>(null);
-    const focusedRef = useRef(false);
+    const hasAutoFocusedRef = useRef(false);
     // 键盘不要在转场动画进行中弹出来：动画中弹键盘会让整个页面
     // 跳一下（闪屏）。等转场结束再聚焦，键盘随后滑出，页面已定。
+    // 只在首次挂载聚焦：useFocusEffect 每次回到本页都会重跑，
+    // 之前每次都把 focusedRef 重置，导致从详情页返回时键盘又
+    // 弹出来盖住搜索结果。只在第一次聚焦，之后由用户自己点。
     useFocusEffect(
         useCallback(() => {
-            focusedRef.current = false;
+            if (hasAutoFocusedRef.current) {
+                return;
+            }
             const task = InteractionManager.runAfterInteractions(() => {
-                if (!focusedRef.current) {
-                    focusedRef.current = true;
+                if (!hasAutoFocusedRef.current) {
+                    hasAutoFocusedRef.current = true;
                     inputRef.current?.focus();
                 }
             });
             const timer = setTimeout(() => {
-                if (!focusedRef.current) {
-                    focusedRef.current = true;
+                if (!hasAutoFocusedRef.current) {
+                    hasAutoFocusedRef.current = true;
                     inputRef.current?.focus();
                 }
             }, 600);
@@ -72,6 +78,12 @@ export default function NavBar() {
     return (
         <AppBar containerStyle={style.appbar} contentStyle={style.appbar}>
             <View style={style.searchBarContainer}>
+                <GlassView
+                    style={StyleSheet.absoluteFill}
+                    tint={colors.placeholder}
+                    fallbackColor={colors.placeholder}
+                    cornerRadius={rpx(64)}
+                />
                 <Icon
                     name="magnifying-glass"
                     color={hintTextColor}
@@ -84,7 +96,7 @@ export default function NavBar() {
                         style.searchBar,
                         {
                             color: colors.text,
-                            backgroundColor: colors.pageBackground,
+                            backgroundColor: "transparent",
                         },
                     ]}
                     accessible

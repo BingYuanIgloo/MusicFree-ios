@@ -81,13 +81,34 @@ function setup() {
     } else if (currentTheme === "p-light") {
         themeStore.setValue(lightTheme);
     } else {
+        // 自定义主题的颜色来自 MMKV（用户上次存的），可能是旧
+        // 版本存下的不完整对象：直接整个塞给主题，render 里
+        // Color(颜色) 读到 undefined 就 throw，整个页面白屏。
+        // 先按深色默认值补齐，只保留能解析成颜色的键。
+        const storedColors = Config.getConfig(
+            "theme.colors",
+        ) as CustomizedColors | null;
+        const safeColors: CustomizedColors = { ...darkTheme.colors };
+        if (storedColors) {
+            (Object.keys(darkTheme.colors) as Array<keyof CustomizedColors>).forEach(
+                key => {
+                    const value = storedColors[key];
+                    if (typeof value === "string") {
+                        try {
+                            Color(value);
+                            (safeColors as Record<string, string>)[key] = value;
+                        } catch {
+                            // 坏值丢弃，留默认值。
+                        }
+                    }
+                },
+            );
+        }
         themeStore.setValue({
             id: currentTheme,
             dark: true,
             // @ts-ignore
-            colors:
-                (Config.getConfig("theme.colors") as CustomizedColors) ??
-                darkTheme.colors,
+            colors: safeColors,
         });
     }
 

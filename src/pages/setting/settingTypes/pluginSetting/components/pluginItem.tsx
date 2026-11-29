@@ -9,6 +9,7 @@ import { showDialog } from "@/components/dialogs/useDialog";
 import { showPanel } from "@/components/panels/usePanel";
 import rpx from "@/utils/rpx";
 import { StyleSheet, View } from "react-native";
+import GlassView from "@/components/glassView";
 import ThemeText from "@/components/base/themeText";
 import IconTextButton from "@/components/base/iconTextButton";
 import ThemeSwitch from "@/components/base/switch";
@@ -204,9 +205,15 @@ function _PluginItem(props: IPluginItemProps) {
             style={[
                 styles.container,
                 {
-                    backgroundColor: colors.card,
+                    backgroundColor: "transparent",
                 },
             ]}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={colors.card}
+                fallbackColor={colors.card}
+                cornerRadius={rpx(8)}
+            />
             <View style={styles.header}>
                 <View style={styles.headerPluginContainer}>
                     <ThemeText

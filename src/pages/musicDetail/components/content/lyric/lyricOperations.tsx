@@ -109,6 +109,9 @@ export default function LyricOperations(props: ILyricOperationsProps) {
                         "lyric.showTranslation",
                         !showTranslation,
                     );
+                    // 翻译开关当时就同步灵动岛，不用等下一行歌词
+                    //（开关只写配置，歌词管理器不订阅它）。
+                    lyricManager.syncLiveActivity();
                     scrollToCurrentLrcItem();
                 }}
             />

@@ -5,6 +5,7 @@ import React from "react";
 import { StyleProp, StyleSheet, ViewStyle } from "react-native";
 import { TouchableOpacity } from "react-native-gesture-handler";
 import Icon, { IIconName } from "@/components/base/icon.tsx";
+import GlassView from "@/components/glassView";
 
 interface IActionButtonProps {
     iconName: IIconName;
@@ -24,10 +25,19 @@ export default function ActionButton(props: IActionButtonProps) {
             style={[
                 styles.wrapper,
                 {
-                    backgroundColor: colors.card,
+                    backgroundColor: "transparent",
                 },
                 style,
             ]}>
+            {/* 两个调用点都用 actionButtonStyle 把圆角覆写成
+              * rpx(18)；玻璃圆角取大不取小——比容器圆角小会在
+              * 圆角处露方角，比容器大则无视觉问题。 */}
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={colors.card}
+                fallbackColor={colors.card}
+                cornerRadius={rpx(18)}
+            />
             <>
                 <Icon
                     accessible={false}

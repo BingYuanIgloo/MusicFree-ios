@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import rpx from "@/utils/rpx";
+import GlassView from "@/components/glassView";
 import ThemeText from "@/components/base/themeText";
 
 import { setCloseAfterPlayEnd, setScheduleClose, useCloseAfterPlayEnd, useScheduleCloseCountDown } from "@/utils/scheduleClose";
@@ -57,6 +58,12 @@ export default function TimingClose() {
                                     Date.now() + time * 60000,
                                 );
                             }}>
+                                <GlassView
+                                    style={StyleSheet.absoluteFill}
+                                    tint={"#999999"}
+                                    fallbackColor={"#999999"}
+                                    cornerRadius={rpx(12)}
+                                />
                                 <ThemeText>{time}</ThemeText>
                             </TouchableOpacity>
                         ))}
@@ -67,6 +74,12 @@ export default function TimingClose() {
                                 },
                             });
                         }}>
+                            <GlassView
+                                style={StyleSheet.absoluteFill}
+                                tint={"#999999"}
+                                fallbackColor={"#999999"}
+                                cornerRadius={rpx(12)}
+                            />
                             <ThemeText>{t("panel.timingClose.customize")}</ThemeText>
                         </TouchableOpacity>
                     </View>
@@ -81,6 +94,12 @@ export default function TimingClose() {
                             <TouchableOpacity style={styles.cancelButton} onPress={() => {
                                 setScheduleClose(null);
                             }}>
+                                <GlassView
+                                    style={StyleSheet.absoluteFill}
+                                    tint={"#ff6666"}
+                                    fallbackColor={"#ff6666"}
+                                    cornerRadius={rpx(8)}
+                                />
                                 <ThemeText style={styles.cancelButtonText}>{t("panel.timingClose.cancelScheduleClose")}</ThemeText>
                             </TouchableOpacity>
                         )}
@@ -111,7 +130,7 @@ const styles = StyleSheet.create({
     },
     timeItem: {
         flex: 1,
-        backgroundColor: "#99999999",
+        backgroundColor: "transparent",
         borderRadius: rpx(12),
         alignItems: "center",
         justifyContent: "center",
@@ -128,7 +147,7 @@ const styles = StyleSheet.create({
     cancelButton: {
         paddingHorizontal: rpx(16),
         paddingVertical: rpx(8),
-        backgroundColor: "#ff666699",
+        backgroundColor: "transparent",
         borderRadius: rpx(8),
     },
     cancelButtonText: {

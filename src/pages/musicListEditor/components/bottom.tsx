@@ -7,6 +7,8 @@ import { useI18N } from "@/core/i18n";
 import { useParams } from "@/core/router";
 import TrackPlayer from "@/core/trackPlayer";
 import useColors from "@/hooks/useColors";
+import GlassView from "@/components/glassView";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import rpx from "@/utils/rpx";
 import Toast from "@/utils/toast";
 import { produce } from "immer";
@@ -17,6 +19,8 @@ import { editingMusicListAtom, musicListChangedAtom } from "../store/atom";
 
 export default function Bottom() {
     const { musicSheet } = useParams<"music-list-editor">();
+    const colors = useColors();
+    const insets = useSafeAreaInsets();
     const [editingMusicList, setEditingMusicList] =
         useAtom(editingMusicListAtom);
     const setMusicListChanged = useSetAtom(musicListChangedAtom);
@@ -42,7 +46,20 @@ export default function Bottom() {
     }
 
     return (
-        <View style={style.wrapper}>
+        <View
+            style={[
+                style.wrapper,
+                {
+                    height: rpx(144) + insets.bottom,
+                    paddingBottom: insets.bottom,
+                    backgroundColor: colors.appBar,
+                },
+            ]}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={colors.appBar}
+                fallbackColor={colors.appBar}
+            />
             <BottomIcon
                 icon="motion-play"
                 title={t("musicListEditor.addToNextPlay")}

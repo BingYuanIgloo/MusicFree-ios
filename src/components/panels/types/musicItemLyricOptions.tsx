@@ -122,7 +122,10 @@ export default function MusicItemLyricOptions(
                     if (result.canceled) {
                         return;
                     }
-                    const pickedDoc = result.assets[0].uri;
+                    const pickedDoc = result.assets?.[0]?.uri;
+                    if (!pickedDoc) {
+                        return;
+                    }
                     const lyricContent = await readAsStringAsync(pickedDoc, {
                         encoding: "utf8",
                     });                    await lyricManager.uploadLocalLyric(musicItem, lyricContent);
@@ -147,7 +150,10 @@ export default function MusicItemLyricOptions(
                     if (result.canceled) {
                         return;
                     }
-                    const pickedDoc = result.assets[0].uri;
+                    const pickedDoc = result.assets?.[0]?.uri;
+                    if (!pickedDoc) {
+                        return;
+                    }
                     const lyricContent = await readAsStringAsync(pickedDoc, {
                         encoding: "utf8",
                     });                    await lyricManager.uploadLocalLyric(musicItem, lyricContent, "translation");
@@ -204,6 +210,9 @@ export default function MusicItemLyricOptions(
                     <Divider />
                     <View style={style.wrapper}>
                         <FlatList
+                            contentContainerStyle={{
+                                paddingBottom: safeAreaInsets.bottom,
+                            }}
                             data={options}
                             getItemLayout={(_, index) => ({
                                 length: ITEM_HEIGHT,
@@ -221,6 +230,7 @@ export default function MusicItemLyricOptions(
                             renderItem={({ item }) =>
                                 item.show !== false ? (
                                     <ListItem
+                                        glass
                                         withHorizontalPadding
                                         heightType="small"
                                         onPress={item.onPress}>

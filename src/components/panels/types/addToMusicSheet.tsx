@@ -40,6 +40,9 @@ export default function AddToMusicSheet(props: IAddToMusicSheetProps) {
                     />
                     <View style={style.wrapper}>
                         <FlatList
+                            contentContainerStyle={{
+                                paddingBottom: safeAreaInsets.bottom,
+                            }}
                             data={sheets ?? []}
                             keyExtractor={sheet => sheet.id}
                             style={{
@@ -47,6 +50,7 @@ export default function AddToMusicSheet(props: IAddToMusicSheetProps) {
                             }}
                             ListHeaderComponent={
                                 <ListItem
+                                    glass
                                     withHorizontalPadding
                                     key="new"
                                     onPress={() => {
@@ -83,6 +87,7 @@ export default function AddToMusicSheet(props: IAddToMusicSheetProps) {
                             }
                             renderItem={({ item: sheet }) => (
                                 <ListItem
+                                    glass
                                     withHorizontalPadding
                                     key={`${sheet.id}`}
                                     onPress={async () => {

@@ -4,6 +4,7 @@ import rpx from "@/utils/rpx";
 import useColors from "@/hooks/useColors";
 import { iconSizeConst } from "@/constants/uiConst";
 import Icon, { IIconName } from "@/components/base/icon.tsx";
+import GlassView from "@/components/glassView";
 
 interface IFabProps {
     icon?: IIconName;
@@ -20,10 +21,16 @@ export default function Fab(props: IFabProps) {
             style={[
                 styles.container,
                 {
-                    backgroundColor: colors.backdrop,
+                    backgroundColor: "transparent",
                     shadowColor: colors.shadow,
                 },
             ]}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={colors.backdrop}
+                fallbackColor={colors.backdrop}
+                cornerRadius={rpx(54)}
+            />
             {icon ? (
                 <Icon
                     name={icon}

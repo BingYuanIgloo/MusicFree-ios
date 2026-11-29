@@ -285,6 +285,9 @@ export default function MusicItemOptions(props: IMusicItemOptionsProps) {
                     <Divider />
                     <View style={style.wrapper}>
                         <FlatList
+                            contentContainerStyle={{
+                                paddingBottom: safeAreaInsets.bottom,
+                            }}
                             data={options.filter(_ => _.show !== false)}
                             getItemLayout={(_, index) => ({
                                 length: ITEM_HEIGHT,

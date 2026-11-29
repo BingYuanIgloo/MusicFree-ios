@@ -77,6 +77,12 @@ public class ReactNativeWidgetExtensionModule: Module {
                         activity.attributes.artist == artist {
                         Task {
                             await activity.update(activityContent)
+                            // 清掉之前重复 start 漏下的重复活动（只留当前
+                            // 这一个），否则重复活动一直显示旧行，直到
+                            // 2 分钟过期才消失。
+                            for other in Activity<LyricsLiveActivityAttributes>.activities where other.id != activity.id {
+                                await other.end(nil, dismissalPolicy: .immediate)
+                            }
                         }
                         return true
                     }
@@ -89,6 +95,13 @@ public class ReactNativeWidgetExtensionModule: Module {
                     let activity = try Activity.request(
                         attributes: attributes, content: activityContent)
                     print("[LyricsLiveActivity] started \(activity.id)")
+                    // 换歌时旧活动是异步结束的，连续两次 start 之间可
+                    // 能短暂出现两个活动：把除新活动外的都收掉，只留一个。
+                    Task {
+                        for other in Activity<LyricsLiveActivityAttributes>.activities where other.id != activity.id {
+                            await other.end(nil, dismissalPolicy: .immediate)
+                        }
+                    }
                     return true
                 } catch {
                     print("[LyricsLiveActivity] start failed: \(error)")

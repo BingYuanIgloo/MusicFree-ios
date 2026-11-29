@@ -253,6 +253,9 @@ async function extraMakeup() {
                 if (name === "PlayList") {
                     showPanel("PlayList");
                     console.log("[smoke] opened panel PlayList");
+                } else if (name === "TimingClose") {
+                    showPanel("TimingClose");
+                    console.log("[smoke] opened panel TimingClose");
                 }
             } else if (url.endsWith(".js")) {
                 PluginManager.installPluginFromLocalFile(url, {

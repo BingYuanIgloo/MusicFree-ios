@@ -112,6 +112,11 @@ class LyricManager implements IInjectable {
     // 最近一次播放状态（供歌词岛播放按钮图标用）。
     private lastPlaybackPlaying = false;
 
+    // setup 只跑一次的哨兵（见 setup()）和 sync 序号守卫
+    //（见 syncLiveActivity()）。
+    private setupDone = false;
+    private syncSeq = 0;
+
 
     get currentLyricItem() {
         return getDefaultStore().get(currentLyricItemAtom);
@@ -128,6 +133,14 @@ class LyricManager implements IInjectable {
     }
 
     setup() {
+        // 只跑一次：initTrackPlayer 在播放器初始化失败重试
+        // 时会再调一次，播放器是单例，监听器都在第一次挂好
+        // 了，重跑会把每种监听都挂两份（歌词行变化推两次岛、
+        // 切歌取两次歌词）。
+        if (this.setupDone) {
+            return;
+        }
+        this.setupDone = true;
         // 更新歌词
         this.trackPlayer.on(TrackPlayerEvents.CurrentMusicChanged, (musicItem) => {
             this.refreshLyric(true, true);
@@ -147,14 +160,21 @@ class LyricManager implements IInjectable {
             const newLyricItem = parser.getPosition(evt.position);
 
 
-            if (currentLyricItem?.lrc !== newLyricItem?.lrc) {
+            // 行变化按文本+序号判：重复歌词行（副歌重复、“oh oh
+            // oh”、连续空行）文本相同但序号不同，只比文本就永远
+            // 不更新，详情页高亮和岛上的下一行都会冻在第一次出
+            // 现的那行。
+            if (
+                currentLyricItem?.index !== newLyricItem?.index ||
+                currentLyricItem?.lrc !== newLyricItem?.lrc
+            ) {
                 // 更新当前歌词状态
                 getDefaultStore().set(currentLyricItemAtom, newLyricItem ?? null);
             }
         });
 
         // 歌词行一变就同步一次灵动岛（currentLyricItemAtom 只在行文本
-        // 变化时更新，所以这里天然就是“行变化才推”，不会每秒都推）。
+        // 或行序号变化时更新，所以这里天然就是“行变化才推”，不会每秒都推）。
         getDefaultStore().sub(currentLyricItemAtom, () => {
             this.syncLiveActivity();
         });
@@ -202,6 +222,7 @@ class LyricManager implements IInjectable {
      * 这样开关当时就能立即生效，不用等下一行歌词。
      */
     async syncLiveActivity() {
+        const seq = ++this.syncSeq;
         if (!this.appConfig.getConfig("lyric.showStatusBarLyric")) {
             endLyricsLiveActivity();
             return;
@@ -282,6 +303,12 @@ class LyricManager implements IInjectable {
             }
         } catch {
             // 拿不到实时进度就用缓存，不阻塞歌词显示。
+        }
+        // 并发守卫：sync 是 async 的，getProgress 的 await 期间
+        // 可能有更新的 sync 进来；旧的回来发现序号变了就丢弃，
+        // 别让旧行盖掉新行。
+        if (seq !== this.syncSeq) {
+            return;
         }
         const startedAtMs = Date.now() - position * 1000;
 

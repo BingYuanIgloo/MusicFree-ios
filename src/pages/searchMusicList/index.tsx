@@ -34,22 +34,27 @@ export default function SearchMusicList() {
     const { t } = useI18N();
 
     const inputRef = useRef<TextInput>(null);
-    const focusedRef = useRef(false);
+    const hasAutoFocusedRef = useRef(false);
     // 键盘不要在转场动画进行中弹出来：动画中弹键盘会让整个页面
     // 跳一下（闪屏）。和搜索页是同一类问题（run67 修了搜索页，
     // 这里漏了）。等转场结束再聚焦，键盘随后滑出，页面已定。
+    // 只在首次挂载聚焦：useFocusEffect 每次回到本页都会重跑，
+    // 之前每次都把 focusedRef 重置，导致从详情页返回时键盘又
+    // 弹出来盖住搜索结果。只在第一次聚焦，之后由用户自己点。
     useFocusEffect(
         useCallback(() => {
-            focusedRef.current = false;
+            if (hasAutoFocusedRef.current) {
+                return;
+            }
             const task = InteractionManager.runAfterInteractions(() => {
-                if (!focusedRef.current) {
-                    focusedRef.current = true;
+                if (!hasAutoFocusedRef.current) {
+                    hasAutoFocusedRef.current = true;
                     inputRef.current?.focus();
                 }
             });
             const timer = setTimeout(() => {
-                if (!focusedRef.current) {
-                    focusedRef.current = true;
+                if (!hasAutoFocusedRef.current) {
+                    hasAutoFocusedRef.current = true;
                     inputRef.current?.focus();
                 }
             }, 600);

@@ -50,6 +50,9 @@ export default function MusicQuality(props: IMusicQualityProps) {
                     <Divider />
 
                     <ScrollView
+                        contentContainerStyle={{
+                            paddingBottom: safeAreaInsets.bottom,
+                        }}
                         style={[
                             style.body,
                             {

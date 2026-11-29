@@ -9,6 +9,8 @@ import globalStyle from "@/constants/globalStyle";
 import i18n from "@/core/i18n";
 import { useParams } from "@/core/router";
 import useColors from "@/hooks/useColors";
+import GlassView from "@/components/glassView";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import useHardwareBack from "@/hooks/useHardwareBack";
 import rpx from "@/utils/rpx";
 import { formatDisplayPath } from "@/utils/fileUtils";
@@ -60,6 +62,7 @@ export default function FileSelector() {
     );
     const navigation = useNavigation();
     const colors = useColors();
+    const insets = useSafeAreaInsets();
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -287,9 +290,16 @@ export default function FileSelector() {
                     style={[
                         style.scanBtn,
                         {
-                            backgroundColor: colors.appBar,
+                            backgroundColor: "transparent",
+                            height: rpx(120) + insets.bottom,
+                            paddingBottom: insets.bottom,
                         },
                     ]}>
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.appBar}
+                        fallbackColor={colors.appBar}
+                    />
                     <ThemeText
                         fontColor={"appBarText"}
                         opacity={checkedItems.length > 0 ? undefined : 0.6}>

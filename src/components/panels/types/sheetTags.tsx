@@ -29,6 +29,9 @@ export default function SheetTags(props: ISheetTagsProps) {
                 <>
                     <PanelHeader title={i18n.t("panel.sheetTags.title")} hideButtons />
                     <ScrollView
+                        contentContainerStyle={{
+                            paddingBottom: safeAreaInsets.bottom,
+                        }}
                         style={[
                             style.body,
                             { marginBottom: 0 },
@@ -60,7 +63,7 @@ export default function SheetTags(props: ISheetTagsProps) {
                                     ) : null}
                                 </View>
                                 <View style={style.groupItem}>
-                                    {tagGroupItem.data.map(_ => (
+                                    {(tagGroupItem.data ?? []).map(_ => (
                                         <TypeTag
                                             key={_.id}
                                             // backgroundColor={backgroundColor}

@@ -53,6 +53,7 @@ export default function SetUserVariables(props: IUserVariablesProps) {
                             }}>
                             {variables.map(it => (
                                 <ListItem
+                                    glass
                                     withHorizontalPadding
                                     style={styles.listItem}>
                                     <ThemeText

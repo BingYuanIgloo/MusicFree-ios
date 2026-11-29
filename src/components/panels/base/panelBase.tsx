@@ -192,7 +192,9 @@ export default function (props: IPanelBaseProps) {
                     // 比窗口矮时面板底边会悬在半空、底下露出被遮罩变暗
                     // 的迷你播放条和底栏（穿模）。positionMethod 为 top
                     // 的弹层不走这条，保持原样。
-                    top: positionMethod === "top" ? (Dimensions.get("window").height + safeAreaInsets.top) - height : Dimensions.get("window").height - height,
+                    // 顶边弹层也减掉底部安全区：之前底边超出屏幕约一个顶
+                    // 部安全区，定时关闭的取消行被裁掉约 8-10pt。
+                    top: positionMethod === "top" ? (Dimensions.get("window").height + safeAreaInsets.top - safeAreaInsets.bottom) - height : Dimensions.get("window").height - height,
                     bottom: positionMethod === "top" ? undefined : 0,
                     height: height,
                 },

@@ -37,6 +37,9 @@ export default function SimpleSelect(props: ISimpleSelectProps) {
                     <PanelHeader title={header} hideButtons />
 
                     <ScrollView
+                        contentContainerStyle={{
+                            paddingBottom: safeAreaInsets.bottom,
+                        }}
                         style={[
                             styles.body,
                             { marginBottom: 0 },
@@ -45,6 +48,7 @@ export default function SimpleSelect(props: ISimpleSelectProps) {
                             return (
                                 <Fragment key={`frag-${index}`}>
                                     <ListItem
+                                        glass
                                         heightType="small"
                                         withHorizontalPadding
                                         onPress={() => {

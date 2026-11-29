@@ -67,6 +67,7 @@ module.exports = async function () {
     // 行没变就不推，省更新预算。
     const headlessLyricStore = getOrCreateMMKV("lyric.liveActivity");
     let lastHeadlessLyricLine = "";
+let lastHeadlessLyricTime = -1;
     // 后台是否在播（PlaybackState 事件维护；进度事件也会把它置 true，
     // 防止服务启动时错过 Playing 事件）。不播时不推岛，否则暂停后
     // 心跳还会把岛推回来，锁屏进度条就一直跑。
@@ -91,6 +92,7 @@ module.exports = async function () {
                 // lastHeadlessLyricLine 为空说明本上下文没推过歌，不用重复 end。
                 if (lastHeadlessLyricLine) {
                     lastHeadlessLyricLine = "";
+                    lastHeadlessLyricTime = -1;
                     lastHeadlessPushTime = 0;
                     endLyricsLiveActivity();
                 }
@@ -110,13 +112,34 @@ module.exports = async function () {
             if (!items.length) {
                 if (lastHeadlessLyricLine) {
                     lastHeadlessLyricLine = "";
+                    lastHeadlessLyricTime = -1;
                     lastHeadlessPushTime = 0;
                     endLyricsLiveActivity();
                 }
                 return;
             }
+            const showTranslation = PersistStatus.get("lyric.showTranslation");
             const pos = position - (data.offset ?? 0);
             if (pos < items[0].time) {
+                // 还没到第一行（前奏）：平时不推；但如果岛已经在跑
+                //（之前推过），心跳到了就推一次只有歌名的空行续期，
+                // 免得前奏太长岛过期。行哨兵不动（空着表示没推过）。
+                if (
+                    lastHeadlessLyricLine &&
+                    Date.now() - lastHeadlessPushTime >= HEADLESS_HEARTBEAT_MS
+                ) {
+                    lastHeadlessPushTime = Date.now();
+                    startLyricsLiveActivity(
+                        data.title ?? "",
+                        data.artist ?? "",
+                        "",
+                        "",
+                        "",
+                        "",
+                        Date.now() - position * 1000,
+                        duration,
+                    );
+                }
                 return;
             }
             let current = items[0];
@@ -127,20 +150,54 @@ module.exports = async function () {
                     break;
                 }
             }
-            const cur = splitLyricLine(current.lrc ?? "", current.translation ?? null);
+            const cur = splitLyricLine(
+                current.lrc ?? "",
+                showTranslation ? (current.translation ?? null) : null,
+            );
             const line = cur.main;
             const now = Date.now();
-            const lineChanged = !!line && line !== lastHeadlessLyricLine;
+            // 行变化按时间判，不按文本：重复歌词行（副歌重复、
+            // “oh oh oh”、连续空行）文本相同但时间不同，之前按
+            // 文本判就永远不推，岛上的下一行就冻住了。
+            const lineChanged = current.time !== lastHeadlessLyricTime;
             const heartbeatDue =
                 now - lastHeadlessPushTime >= HEADLESS_HEARTBEAT_MS;
-            if (!line || (!lineChanged && !heartbeatDue)) {
+            if (!line) {
+                // 空行（间奏里的空歌词行）：平时不推；心跳到了且岛
+                // 在跑时推一次歌名+下一行续期。行哨兵不动。
+                if (heartbeatDue && lastHeadlessLyricLine) {
+                    lastHeadlessPushTime = now;
+                    const idx = items.indexOf(current);
+                    const nextItem = items[idx + 1];
+                    const nxt = splitLyricLine(
+                        nextItem?.lrc ?? "",
+                        showTranslation ? (nextItem?.translation ?? null) : null,
+                    );
+                    startLyricsLiveActivity(
+                        data.title ?? "",
+                        data.artist ?? "",
+                        "",
+                        cur.trans,
+                        nxt.main,
+                        nxt.trans,
+                        Date.now() - position * 1000,
+                        duration,
+                    );
+                }
+                return;
+            }
+            if (!lineChanged && !heartbeatDue) {
                 return;
             }
             lastHeadlessLyricLine = line;
+            lastHeadlessLyricTime = current.time;
             lastHeadlessPushTime = now;
             const idx = items.indexOf(current);
             const nextItem = items[idx + 1];
-            const nxt = splitLyricLine(nextItem?.lrc ?? "", nextItem?.translation ?? null);
+            const nxt = splitLyricLine(
+                nextItem?.lrc ?? "",
+                showTranslation ? (nextItem?.translation ?? null) : null,
+            );
             // 走 start：原生侧已有活动就更新，没有就新建，
             // 后台也能把岛拉起来，不依赖主线程。
             startLyricsLiveActivity(
@@ -163,6 +220,7 @@ module.exports = async function () {
     // 进度条都跟着上一首走；切到无歌词的源时旧歌词也会赖着不走。
     RNTrackPlayer.addEventListener(Event.PlaybackActiveTrackChanged, () => {
         lastHeadlessLyricLine = "";
+        lastHeadlessLyricTime = -1;
         lastHeadlessPushTime = 0;
         // 新歌未必在播（切歌时可能正暂停），先置 false，Playing
         // 事件或进度事件会再把它置 true。
@@ -194,17 +252,20 @@ module.exports = async function () {
         } else if (state === State.Stopped) {
             headlessPlaying = false;
             lastHeadlessLyricLine = "";
+            lastHeadlessLyricTime = -1;
             endLyricsLiveActivity();
         } else if (state === State.Paused) {
             // 点暂停就收掉岛（跟主线程一致：停播后岛不应该留在主屏幕
             // /锁屏上，进度条也不该继续跑）。
             headlessPlaying = false;
             lastHeadlessLyricLine = "";
+            lastHeadlessLyricTime = -1;
             endLyricsLiveActivity();
         }
     });
     RNTrackPlayer.addEventListener(Event.PlaybackQueueEnded, () => {
         lastHeadlessLyricLine = "";
+        lastHeadlessLyricTime = -1;
         endLyricsLiveActivity();
     });
 

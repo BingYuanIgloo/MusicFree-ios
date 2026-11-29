@@ -30,6 +30,9 @@ export default function ImportMusicSheet() {
                     {validPlugins.length ? (
                         <View style={globalStyle.fwflex1}>
                             <FlatList
+                                contentContainerStyle={{
+                                    paddingBottom: safeAreaInsets.bottom,
+                                }}
                                 data={validPlugins}
                                 keyExtractor={plugin => plugin.hash}
                                 style={{
@@ -37,6 +40,7 @@ export default function ImportMusicSheet() {
                                 }}
                                 renderItem={({ item: plugin }) => (
                                     <ListItem
+                                        glass
                                         withHorizontalPadding
                                         key={`${plugin.hash}`}
                                         onPress={async () => {

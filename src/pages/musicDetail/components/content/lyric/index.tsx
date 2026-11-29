@@ -302,8 +302,10 @@ export default function Lyric(props: IProps) {
                             extraData={currentLrcItem}
                             renderItem={({ item, index }) => {
                                 let text = item.lrc;
-                                if (showTranslation && hasTranslation) {
-                                    text += `\n${item?.translation ?? ""}`;
+                                // 没匹配到翻译时间戳的行 translation 是 ""，
+                                // 直接拼 "\n" 会多出一行空行、把行高撑大。
+                                if (showTranslation && hasTranslation && item.translation) {
+                                    text += `\n${item.translation}`;
                                 }
 
                                 return (

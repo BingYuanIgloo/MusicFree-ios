@@ -94,8 +94,14 @@ export default class LyricParser {
         this.lrcItems = lrcItems;
 
         if (translation) {
-            this.hasTranslation = true;
             const transLrcItems = this.parseLyricImpl(translation).lrcItems;
+            // 翻译只有空白字符时解析结果是空数组：下面直接读
+            // transLrcItems[0].time 会 throw，整首歌词会被当成
+            // “没有歌词”。空翻译就当没有翻译，直接跳过合并。
+            if (transLrcItems.length === 0) {
+                return;
+            }
+            this.hasTranslation = true;
 
             // 2 pointer
             let p1 = 0;
