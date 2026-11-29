@@ -117,7 +117,12 @@ jobs:
           cd ios
           xcodebuild -workspace MusicFree.xcworkspace -scheme MusicFree -configuration Release -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -derivedDataPath build-sim
 
-      - name: Boot simulator, launch app, screenshot home
+      - name: Boot simulator, launch app, deep smoke test
+        # Deepened phone-VM smoke test (2026-11-28): the simulator IS the
+        # phone VM. It now checks for crashes, captures the device log,
+        # screenshots at 15s AND 45s (late crash / white screen), and
+        # re-launches after a background cycle (cold-restart crash).
+        # A crash anywhere fails this job visibly (exit 1).
         run: |
           set -x
           DEVICE=$(xcrun simctl list devices available | grep -m1 "iPhone 16" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
@@ -132,10 +137,38 @@ jobs:
           xcrun simctl install "$DEVICE" "$APP_PATH"
           BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist")
           echo "Bundle ID: $BUNDLE_ID"
+          mkdir -p sim-shots
+          check_alive() {
+            # $1 = label for the log. Fails the job if the app process is gone.
+            if xcrun simctl spawn "$DEVICE" ps -A | grep -qi "MusicFree"; then
+              echo "ALIVE after $1: MusicFree process is running"
+            else
+              echo "CRASH after $1: MusicFree process is NOT running"
+              xcrun simctl spawn "$DEVICE" log show --predicate 'process == "MusicFree"' --last 5m > sim-shots/device.log 2>&1 || true
+              exit 1
+            fi
+          }
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
           sleep 15
-          mkdir -p sim-shots
-          xcrun simctl io "$DEVICE" screenshot sim-shots/01-home.png
+          xcrun simctl io "$DEVICE" screenshot sim-shots/01-home-15s.png
+          check_alive "15s launch"
+          sleep 30
+          xcrun simctl io "$DEVICE" screenshot sim-shots/02-home-45s.png
+          check_alive "45s (late crash / white screen window)"
+          # Background cycle: terminate, then cold-relaunch (catches
+          # crashes on restart after backgrounding).
+          xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
+          sleep 3
+          xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
+          sleep 10
+          xcrun simctl io "$DEVICE" screenshot sim-shots/03-relaunch.png
+          check_alive "background-cycle relaunch"
+          # Device log: app lines for the last 5 minutes (non-fatal if
+          # the log command is unavailable in this runtime).
+          xcrun simctl spawn "$DEVICE" log show --predicate 'process == "MusicFree"' --last 5m > sim-shots/device.log 2>&1 || echo "log show unavailable" > sim-shots/device.log
+          echo "--- error/fault lines in device log ---"
+          grep -iE "error|fault|crash|exception|terminat" sim-shots/device.log | head -40 || true
+          echo "--- end of error lines ---"
           ls -la sim-shots/
 
       - uses: actions/upload-artifact@v4
