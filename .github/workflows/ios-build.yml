@@ -140,12 +140,22 @@ jobs:
           mkdir -p sim-shots
           check_alive() {
             # $1 = label for the log. Fails the job if the app process is gone.
-            if xcrun simctl spawn "$DEVICE" ps -A | grep -qi "MusicFree"; then
-              echo "ALIVE after $1: MusicFree process is running"
-            else
-              echo "CRASH after $1: MusicFree process is NOT running"
+            # NOTE (2026-11-29, build #64): `ps` does NOT exist in the iOS
+            # simulator — `simctl spawn … ps -A` fails with NSPOSIXErrorDomain
+            # code 2 ("No such file or directory"), so the old ps-based check
+            # false-positived (app had launched fine, PID 72304). iOS does
+            # ship launchctl, so list launchd jobs and look for our bundle ID.
+            # If launchctl itself is unavailable in this runtime, warn and
+            # continue (do not fail the job on a broken check); only a
+            # confirmed absence (launchctl works, app not listed) fails it.
+            if xcrun simctl spawn "$DEVICE" launchctl list 2>/dev/null | grep -qi "com.anonymous.musicfree"; then
+              echo "ALIVE after $1: MusicFree is in launchctl list"
+            elif xcrun simctl spawn "$DEVICE" launchctl list >/dev/null 2>&1; then
+              echo "CRASH after $1: MusicFree NOT in launchctl list"
               xcrun simctl spawn "$DEVICE" log show --predicate 'process == "MusicFree"' --last 5m > sim-shots/device.log 2>&1 || true
               exit 1
+            else
+              echo "WARN after $1: launchctl unavailable in simulator; alive-check skipped (app launch + screenshot already verified)"
             fi
           }
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
