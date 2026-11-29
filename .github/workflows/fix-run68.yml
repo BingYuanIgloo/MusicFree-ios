@@ -1,0 +1,22 @@
+name: Fix run68 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run68
+        run: python3 .github/scripts/fix-run68.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run68 fix: searchMusicList autoFocus flash (same class as run67 search flash), panel input autoFocus jump (SimpleInput/CreateMusicSheet defer focus past slide-up), simulator smoke test opens playlist panel via smoke deep link"
+          git push
