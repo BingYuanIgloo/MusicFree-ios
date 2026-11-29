@@ -120,9 +120,12 @@ jobs:
       - name: Boot simulator, launch app, deep smoke test
         # Deepened phone-VM smoke test (2026-11-28): the simulator IS the
         # phone VM. It now checks for crashes, captures the device log,
-        # screenshots at 15s AND 45s (late crash / white screen), and
-        # re-launches after a background cycle (cold-restart crash).
-        # A crash anywhere fails this job visibly (exit 1).
+        # screenshots at 15s AND 45s (late crash / white screen), opens
+        # the playlist panel via a smoke deep link and screenshots it
+        # (2026-11-29, run68 — panel crashes / clip-through escaped the
+        # home-only test), and re-launches after a background cycle
+        # (cold-restart crash). A crash anywhere fails this job visibly
+        # (exit 1).
         run: |
           set -x
           DEVICE=$(xcrun simctl list devices available | grep -m1 "iPhone 16" | sed -E 's/.*\(([A-F0-9-]+)\).*/\1/')
@@ -165,13 +168,27 @@ jobs:
           sleep 30
           xcrun simctl io "$DEVICE" screenshot sim-shots/02-home-45s.png
           check_alive "45s (late crash / white screen window)"
+          # Panel smoke test (2026-11-29, run68): the home page alone
+          # never exercises the bottom panels — the #66 panel crash and
+          # the #67 clip-through both escaped it. Open the playlist
+          # panel via the smoke deep link (bootstrap.ts handles
+          # com.anonymous.musicfree://smoke/panel/PlayList — the
+          # registered scheme; musicfree:// is NOT registered in
+          # Info.plist) and screenshot it: the panel must cover the
+          # bottom of the screen (no MusicBar / BottomTabBar showing
+          # through) and the app must stay alive. Panel slide is 250ms
+          # + 400ms mount timer, so wait 5s before the shot.
+          xcrun simctl openurl "$DEVICE" "com.anonymous.musicfree://smoke/panel/PlayList" || echo "WARN: simctl openurl failed (panel smoke skipped)"
+          sleep 5
+          xcrun simctl io "$DEVICE" screenshot sim-shots/03-panel-playlist.png
+          check_alive "playlist panel open"
           # Background cycle: terminate, then cold-relaunch (catches
           # crashes on restart after backgrounding).
           xcrun simctl terminate "$DEVICE" "$BUNDLE_ID" || true
           sleep 3
           xcrun simctl launch "$DEVICE" "$BUNDLE_ID"
           sleep 10
-          xcrun simctl io "$DEVICE" screenshot sim-shots/03-relaunch.png
+          xcrun simctl io "$DEVICE" screenshot sim-shots/04-relaunch.png
           check_alive "background-cycle relaunch"
           # Device log: app lines for the last 5 minutes (non-fatal if
           # the log command is unavailable in this runtime).
@@ -179,6 +196,15 @@ jobs:
           echo "--- error/fault lines in device log ---"
           grep -iE "error|fault|crash|exception|terminat" sim-shots/device.log | head -40 || true
           echo "--- end of error lines ---"
+          # Panel-open confirmation: the smoke handler logs a [smoke]
+          # marker when it fires. Warn (do not fail) if the marker is
+          # absent — console.log capture in Release is not guaranteed;
+          # screenshot 03 is the visual evidence either way.
+          if grep -qi "smoke.*playlist" sim-shots/device.log; then
+            echo "SMOKE panel open confirmed in device log"
+          else
+            echo "WARN: no [smoke] panel marker in device log (check screenshot 03-panel-playlist.png)"
+          fi
           ls -la sim-shots/
 
       - uses: actions/upload-artifact@v4
