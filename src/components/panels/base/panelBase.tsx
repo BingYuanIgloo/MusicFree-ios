@@ -11,6 +11,7 @@ import {
     Pressable,
     StyleSheet,
     Dimensions,
+    View,
 } from "react-native";
 import Animated, {
     Easing,
