@@ -2,6 +2,8 @@ import React, { Fragment } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import rpx from "@/utils/rpx";
 import ThemeText from "@/components/base/themeText";
+import GlassView from "@/components/glassView";
+import useColors from "@/hooks/useColors";
 
 import { qualityKeys, qualityText } from "@/utils/qualities";
 import { sizeFormatter } from "@/utils/fileUtils";
@@ -26,6 +28,7 @@ interface IMusicQualityProps {
 
 export default function MusicQuality(props: IMusicQualityProps) {
     const safeAreaInsets = useSafeAreaInsets();
+    const colors = useColors();
     const i18n = useI18N();
 
     const { musicItem, onQualityPress, type = "play" } = props ?? {};
@@ -63,6 +66,12 @@ export default function MusicQuality(props: IMusicQualityProps) {
                                             onQualityPress(key, musicItem);
                                             hidePanel();
                                         }}>
+                                        <GlassView
+                                            style={StyleSheet.absoluteFill}
+                                            tint={colors.placeholder}
+                                            fallbackColor={colors.placeholder}
+                                            cornerRadius={rpx(16)}
+                                        />
                                         <ThemeText>
                                             {qualityText[key]}{" "}
                                             {musicItem.qualities?.[key]?.size
@@ -96,5 +105,8 @@ const style = StyleSheet.create({
     item: {
         height: rpx(96),
         justifyContent: "center",
+        // 液态玻璃行：底色透明、玻璃层做背景（着色=它自己的中性色）。
+        backgroundColor: "transparent",
+        borderRadius: rpx(16),
     },
 });

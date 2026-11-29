@@ -9,7 +9,7 @@ interface IInputProps extends TextInputProps {
     hasHorizontalPadding?: boolean;
 }
 
-export default function Input(props: IInputProps) {
+const Input = React.forwardRef<TextInput, IInputProps>(function Input(props, ref) {
     const { fontColor, hasHorizontalPadding = true } = props;
     const colors = useColors();
 
@@ -21,6 +21,7 @@ export default function Input(props: IInputProps) {
 
     return (
         <TextInput
+            ref={ref}
             placeholderTextColor={Color(currentColor).alpha(0.7).toString()}
             {...props}
             style={[
@@ -32,7 +33,9 @@ export default function Input(props: IInputProps) {
             ]}
         />
     );
-}
+});
+
+export default Input;
 
 const styles = StyleSheet.create({
     container: {

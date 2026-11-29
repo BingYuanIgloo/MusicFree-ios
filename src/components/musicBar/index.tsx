@@ -4,7 +4,7 @@ import rpx from "@/utils/rpx";
 import { CircularProgressBase } from "react-native-circular-progress-indicator";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { showPanel } from "../panels/usePanel";
+import { panelInfoStore, showPanel } from "../panels/usePanel";
 import useColors from "@/hooks/useColors";
 import IconButton from "../base/iconButton";
 import TrackPlayer, { useCurrentMusic, useMusicState, useProgress } from "@/core/trackPlayer";
@@ -58,6 +58,9 @@ function CircularPlayBtn() {
 }
 function MusicBar() {
     const musicItem = useCurrentMusic();
+    // 面板打开时把迷你播放条藏起来：面板底边若没盖住屏幕底部，
+    // 胶囊会在面板下面露出来（穿模）。面板关了再显示。
+    const panelInfoState = panelInfoStore.useValue();
 
     const [showKeyboard, setKeyboardStatus] = useState(false);
 
@@ -80,7 +83,7 @@ function MusicBar() {
 
     return (
         <>
-            {musicItem && !showKeyboard && (
+            {musicItem && !showKeyboard && !panelInfoState.name && (
                 <View
                     style={[
                         style.wrapper,

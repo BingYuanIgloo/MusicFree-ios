@@ -20,6 +20,7 @@ import {
 import FastImage from "./fastImage";
 import { ImageStyle } from "react-native-fast-image";
 import Icon, { IIconName } from "@/components/base/icon.tsx";
+import GlassView from "@/components/glassView";
 
 interface IListItemProps {
     // 是否有左右边距
@@ -35,6 +36,8 @@ interface IListItemProps {
     children?: ReactNode;
     onPress?: () => void;
     onLongPress?: () => void;
+    // 行背景改液态玻璃（默认 false，只给明确要玻璃的行用）
+    glass?: boolean;
 }
 
 const defaultPadding = rpx(24);
@@ -58,6 +61,7 @@ function ListItem(props: IListItemProps) {
         children,
         onPress,
         onLongPress,
+        glass,
     } = props;
 
     const defaultStyle: StyleProp<ViewStyle> = {
@@ -75,6 +79,14 @@ function ListItem(props: IListItemProps) {
             onPress={onPress}
             onLongPress={onLongPress}>
             <View style={[styles.container, defaultStyle, style]}>
+                {glass ? (
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.placeholder}
+                        fallbackColor={colors.placeholder}
+                        cornerRadius={0}
+                    />
+                ) : null}
                 {children}
             </View>
         </TouchableHighlight>

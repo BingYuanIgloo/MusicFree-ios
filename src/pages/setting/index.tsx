@@ -19,7 +19,7 @@ export default function Setting() {
     const topInset = useStableTopInset();
 
     return (
-        <SafeAreaView edges={["bottom"]} style={[style.wrapper, { backgroundColor: colors?.pageBackground ?? "#fafafa", paddingTop: topInset }]}>
+        <SafeAreaView edges={[]} style={[style.wrapper, { backgroundColor: colors?.pageBackground ?? "#fafafa", paddingTop: topInset }]}>
             <StatusBar />
             {settingItem.showNav === false ? null : (
                 <AppBar>{t(settingItem.i18nKey as any)}</AppBar>

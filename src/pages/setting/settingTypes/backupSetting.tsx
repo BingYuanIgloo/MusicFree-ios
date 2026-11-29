@@ -241,7 +241,7 @@ export default function BackupSetting() {
         <ScrollView style={style.wrapper}>
             <ListItemHeader>{t("sidebar.backupAndResume")}</ListItemHeader>
 
-            <ListItem
+            <ListItem glass
                 withHorizontalPadding
                 onPress={() => {
                     showDialog("RadioDialog", {
@@ -277,17 +277,17 @@ export default function BackupSetting() {
                 </ListItem.ListItemText>
             </ListItem>
             <ListItemHeader>{t("backupAndResume.localBackup")}</ListItemHeader>
-            <ListItem withHorizontalPadding onPress={onBackupToLocal}>
+            <ListItem glass withHorizontalPadding onPress={onBackupToLocal}>
                 <ListItem.Content title={t("backupAndResume.backupToLocal")} />
             </ListItem>
-            <ListItem withHorizontalPadding onPress={onResumeFromLocal}>
+            <ListItem glass withHorizontalPadding onPress={onResumeFromLocal}>
                 <ListItem.Content title={t("backupAndResume.resumeFromLocalFile")} />
             </ListItem>
-            <ListItem withHorizontalPadding onPress={onResumeFromUrl}>
+            <ListItem glass withHorizontalPadding onPress={onResumeFromUrl}>
                 <ListItem.Content title={t("backupAndResume.resumeFromUrlDialogTitle")} />
             </ListItem>
             <ListItemHeader>Webdav</ListItemHeader>
-            <ListItem
+            <ListItem glass
                 withHorizontalPadding
                 onPress={() => {
                     showPanel("SetUserVariables", {
@@ -324,10 +324,10 @@ export default function BackupSetting() {
                 }}>
                 <ListItem.Content title={t("backupAndResume.webdavSettings")} />
             </ListItem>
-            <ListItem withHorizontalPadding onPress={onBackupToWebdav}>
+            <ListItem glass withHorizontalPadding onPress={onBackupToWebdav}>
                 <ListItem.Content title={t("backupAndResume.backupToWebdav")} />
             </ListItem>
-            <ListItem withHorizontalPadding onPress={onResumeFromWebdav}>
+            <ListItem glass withHorizontalPadding onPress={onResumeFromWebdav}>
                 <ListItem.Content title={t("backupAndResume.resumeFromWebdav")} />
             </ListItem>
         </ScrollView>

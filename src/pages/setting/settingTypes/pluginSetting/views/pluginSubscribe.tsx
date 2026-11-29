@@ -89,7 +89,7 @@ export default function PluginSubscribe() {
                     data={subscribes}
                     renderItem={({ item, index }) => {
                         return (
-                            <ListItem
+                            <ListItem glass
                                 withHorizontalPadding
                                 onPress={() => {
                                     showDialog("SubscribePluginDialog", {

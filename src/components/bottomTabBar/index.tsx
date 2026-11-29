@@ -8,6 +8,7 @@ import useColors from "@/hooks/useColors";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
 import GlassView from "@/components/glassView";
+import { panelInfoStore } from "@/components/panels/usePanel";
 
 /**
  * 底栏（替代原来的左侧抽屉）。
@@ -20,12 +21,18 @@ export default function BottomTabBar() {
     const route = useRoute();
     const colors = useColors();
     const insets = useSafeAreaInsets();
+    // 面板打开时把底栏藏起来：面板底边若没盖住屏幕底部，
+    // 底栏会在面板下面露出来（穿模）。面板关了再显示。
+    const panelInfoState = panelInfoStore.useValue();
 
     const isHome = route.name === ROUTE_PATH.HOME;
     const isMine = route.name === ROUTE_PATH.MINE;
 
     const tabBarColor =
         colors.tabBar ?? colors.pageBackground ?? "#fafafa";
+    if (panelInfoState.name) {
+        return null;
+    }
     return (
         <View
             style={[

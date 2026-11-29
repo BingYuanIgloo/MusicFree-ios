@@ -20,7 +20,7 @@ export default function Mode() {
                 {t("themeSettings.displayStyle")}
             </ThemeText>
             <View style={styles.sectionWrapper}>
-                <ListItem withHorizontalPadding>
+                <ListItem glass withHorizontalPadding>
                     <ListItem.Content>
                         <View style={styles.itemRow}>
                             <ThemeText>{t("themeSettings.followSystemTheme")}</ThemeText>

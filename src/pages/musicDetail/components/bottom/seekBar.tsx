@@ -6,6 +6,7 @@ import timeformat from "@/utils/timeformat";
 import { fontSizeConst } from "@/constants/uiConst";
 import TrackPlayer, { useProgress } from "@/core/trackPlayer";
 import useColors from "@/hooks/useColors";
+import GlassView from "@/components/glassView";
 
 interface ITimeLabelProps {
     time: number;
@@ -28,6 +29,12 @@ export default function SeekBar() {
 
     return (
         <View style={style.wrapper}>
+            <GlassView
+                style={StyleSheet.absoluteFill}
+                tint={colors.placeholder}
+                fallbackColor={colors.placeholder}
+                cornerRadius={rpx(20)}
+            />
             <TimeLabel time={tmpProgress ?? progress.position} />
             <Slider
                 style={style.slider}
@@ -66,6 +73,9 @@ const style = StyleSheet.create({
         justifyContent: "center",
         alignItems: "center",
         flexDirection: "row",
+        // 液态玻璃条：底色透明、玻璃层做背景（着色=它自己的中性色）。
+        backgroundColor: "transparent",
+        borderRadius: rpx(20),
     },
     slider: {
         width: "73%",

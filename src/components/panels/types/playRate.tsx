@@ -2,6 +2,8 @@ import React, { Fragment } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import rpx from "@/utils/rpx";
 import ThemeText from "@/components/base/themeText";
+import GlassView from "@/components/glassView";
+import useColors from "@/hooks/useColors";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PanelBase from "../base/panelBase";
@@ -20,6 +22,7 @@ const rates = [50, 75, 100, 125, 150, 175, 200];
 
 export default function PlayRate(props: IPlayRateProps) {
     const { onRatePress } = props ?? {};
+    const colors = useColors();
     const i18n = useI18N();
 
     const safeAreaInsets = useSafeAreaInsets();
@@ -45,6 +48,12 @@ export default function PlayRate(props: IPlayRateProps) {
                                             onRatePress(key);
                                             hidePanel();
                                         }}>
+                                        <GlassView
+                                            style={StyleSheet.absoluteFill}
+                                            tint={colors.placeholder}
+                                            fallbackColor={colors.placeholder}
+                                            cornerRadius={rpx(16)}
+                                        />
                                         <ThemeText>{key / 100}x</ThemeText>
                                     </Pressable>
                                 </Fragment>
@@ -71,5 +80,8 @@ const style = StyleSheet.create({
     item: {
         height: rpx(96),
         justifyContent: "center",
+        // 液态玻璃行：底色透明、玻璃层做背景（着色=它自己的中性色）。
+        backgroundColor: "transparent",
+        borderRadius: rpx(16),
     },
 });

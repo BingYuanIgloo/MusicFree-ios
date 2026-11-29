@@ -302,6 +302,7 @@ export default function MusicItemOptions(props: IMusicItemOptionsProps) {
                             renderItem={({ item }) =>
                                 item.show !== false ? (
                                     <ListItem
+                                        glass
                                         withHorizontalPadding
                                         heightType="small"
                                         onPress={item.onPress}>

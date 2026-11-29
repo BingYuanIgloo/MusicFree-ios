@@ -298,7 +298,7 @@ function _PluginItem(props: IPluginItemProps) {
         //     }>
         //     {options.map(_ =>
         //         _.show ? (
-        //             <ListItem
+        //             <ListItem glass
         //                 withHorizontalPadding
         //                 key={`${plugin.hash}${_.title}`}
         //                 onPress={_.onPress}>

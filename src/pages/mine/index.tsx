@@ -1,4 +1,5 @@
 import Divider from "@/components/base/divider";
+import GlassView from "@/components/glassView";
 import ListItem from "@/components/base/listItem";
 import ThemeText from "@/components/base/themeText";
 import BottomTabBar from "@/components/bottomTabBar";
@@ -53,6 +54,12 @@ export default function Mine() {
                     </ThemeText>
                 </View>
                 <View style={style.card}>
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.placeholder}
+                        fallbackColor={colors.placeholder}
+                        cornerRadius={rpx(24)}
+                    />
                     <ListItem withHorizontalPadding heightType="smallest">
                         <ListItem.ListItemText
                             fontSize="subTitle"
@@ -95,6 +102,12 @@ export default function Mine() {
                     </ListItem>
                 </View>
                 <View style={style.card}>
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.placeholder}
+                        fallbackColor={colors.placeholder}
+                        cornerRadius={rpx(24)}
+                    />
                     <ListItem withHorizontalPadding heightType="smallest">
                         <ListItem.ListItemText
                             fontSize="subTitle"
@@ -162,6 +175,12 @@ export default function Mine() {
                     </ListItem>
                 </View>
                 <View style={style.card}>
+                    <GlassView
+                        style={StyleSheet.absoluteFill}
+                        tint={colors.placeholder}
+                        fallbackColor={colors.placeholder}
+                        cornerRadius={rpx(24)}
+                    />
                     <ListItem withHorizontalPadding heightType="smallest">
                         <ListItem.ListItemText
                             fontSize="subTitle"
@@ -248,5 +267,8 @@ const style = StyleSheet.create({
     },
     card: {
         marginBottom: rpx(24),
+        // 液态玻璃卡：底色透明、玻璃层做背景（着色=它自己的中性色）。
+        backgroundColor: "transparent",
+        borderRadius: rpx(24),
     },
 });

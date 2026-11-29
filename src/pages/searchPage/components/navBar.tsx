@@ -9,8 +9,9 @@ import useColors from "@/hooks/useColors";
 import rpx from "@/utils/rpx";
 import Color from "color";
 import { useAtom, useSetAtom } from "jotai";
-import React from "react";
-import { StyleSheet, View } from "react-native";
+import React, { useCallback, useRef } from "react";
+import { InteractionManager, StyleSheet, TextInput, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
 import { addHistory } from "../common/historySearch";
 import useSearch from "../hooks/useSearch";
 import {
@@ -28,6 +29,31 @@ export default function NavBar() {
     const colors = useColors();
     const setSearchResultsState = useSetAtom(searchResultsAtom);
     const { t } = useI18N();
+    const inputRef = useRef<TextInput>(null);
+    const focusedRef = useRef(false);
+    // 键盘不要在转场动画进行中弹出来：动画中弹键盘会让整个页面
+    // 跳一下（闪屏）。等转场结束再聚焦，键盘随后滑出，页面已定。
+    useFocusEffect(
+        useCallback(() => {
+            focusedRef.current = false;
+            const task = InteractionManager.runAfterInteractions(() => {
+                if (!focusedRef.current) {
+                    focusedRef.current = true;
+                    inputRef.current?.focus();
+                }
+            });
+            const timer = setTimeout(() => {
+                if (!focusedRef.current) {
+                    focusedRef.current = true;
+                    inputRef.current?.focus();
+                }
+            }, 600);
+            return () => {
+                task.cancel();
+                clearTimeout(timer);
+            };
+        }, []),
+    );
 
     const onSearchSubmit = async () => {
         if (query === "") {
@@ -53,7 +79,7 @@ export default function NavBar() {
                     style={style.magnify}
                 />
                 <Input
-                    autoFocus
+                    ref={inputRef}
                     style={[
                         style.searchBar,
                         {

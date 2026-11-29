@@ -4,6 +4,7 @@ import React from "react";
 import { InteractionManager, StyleSheet, View } from "react-native";
 
 import Icon from "@/components/base/icon.tsx";
+import GlassView from "@/components/glassView";
 import { showPanel } from "@/components/panels/usePanel";
 import TrackPlayer, { useMusicState, useRepeatMode } from "@/core/trackPlayer";
 import useOrientation from "@/hooks/useOrientation";
@@ -31,6 +32,12 @@ export default function () {
                         }
                         : null,
                 ]}>
+                <GlassView
+                    style={StyleSheet.absoluteFill}
+                    tint={colors.placeholder}
+                    fallbackColor={colors.placeholder}
+                    cornerRadius={rpx(50)}
+                />
                 <Icon
                     color={colors.text}
                     name={repeatModeConst[repeatMode].icon}
@@ -91,5 +98,8 @@ const style = StyleSheet.create({
         flexDirection: "row",
         justifyContent: "space-around",
         alignItems: "center",
+        // 液态玻璃条：底色透明、玻璃层做背景（着色=它自己的中性色）。
+        backgroundColor: "transparent",
+        borderRadius: rpx(50),
     },
 });

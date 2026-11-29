@@ -645,7 +645,7 @@ export default function BasicSetting() {
                     const Right = item.right;
 
                     return (
-                        <ListItem
+                        <ListItem glass
                             withHorizontalPadding
                             heightType="small"
                             onPress={item.onPress}>
@@ -737,14 +737,14 @@ function LyricSetting() {
 
     return (
         <View>
-            <ListItem
+            <ListItem glass
                 withHorizontalPadding
                 heightType="small"
                 onPress={autoSearchLyric.onPress}>
                 <ListItem.Content title={autoSearchLyric.title} />
                 {autoSearchLyric.right}
             </ListItem>
-            <ListItem
+            <ListItem glass
                 withHorizontalPadding
                 heightType="small"
                 onPress={openStatusBarLyric.onPress}>
