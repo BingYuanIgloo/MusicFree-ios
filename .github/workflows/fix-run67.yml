@@ -1,0 +1,22 @@
+name: Fix run67 (one-off)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+      - name: Run fix-run67
+        run: python3 .github/scripts/fix-run67.py
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "run67 fix: panel clip-through (bottom:0 stretch + hide MusicBar/TabBar when panel open), search flash (defer keyboard focus until after transition), Liquid Glass on detail controls / panel rows / home search bar / Mine cards / setting rows, Setting page bottom safe-area strip"
+          git push
