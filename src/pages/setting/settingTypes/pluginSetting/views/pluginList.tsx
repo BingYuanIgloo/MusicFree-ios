@@ -344,9 +344,12 @@ async function installPluginFromUrl(text: string): Promise<IInstallPluginResult[
     try {
         let urls: string[] = [];
         const inputUrl = text.trim();
-        if (text.endsWith(".json")) {
+        // 之前用没 trim 的 text 判 .json：粘贴的链接带个空格就走错分支。
+        if (inputUrl.endsWith(".json")) {
             const jsonFile = (
                 await axios.get(inputUrl, {
+                    // 之前没设 timeout：订阅 JSON 挂起就一直转圈，没任何反馈。
+                    timeout: 30000,
                     headers: {
                         "Cache-Control": "no-cache",
                         Pragma: "no-cache",
@@ -362,19 +365,29 @@ async function installPluginFromUrl(text: string): Promise<IInstallPluginResult[
              *      }]
              * }
              */
-            urls = (jsonFile?.plugins ?? []).map((_: any) => _.url);
+            urls = (jsonFile?.plugins ?? [])
+                .map((_: any) => _.url)
+                .filter(
+                    (u: any): u is string =>
+                        typeof u === "string" && u.length > 0,
+                );
         } else {
             urls = [inputUrl];
         }
-        return await Promise.all(
-            urls.map(url =>
-                PluginManager.installPluginFromUrl(url, {
+        // 必须串行装：installPluginFromUrl 内部先快照列表、再整体写回，
+        // Promise.all 并发装多个，后写回的会丢掉先装好的插件——
+        // 备份恢复在 backup.ts 里已经改成串行，这里是同一个坑。
+        const results: IInstallPluginResult[] = [];
+        for (const url of urls) {
+            results.push(
+                await PluginManager.installPluginFromUrl(url, {
                     notCheckVersion: Config.getConfig(
                         "basic.notCheckPluginVersion",
                     ),
                 }),
-            ),
-        );
+            );
+        }
+        return results;
     } catch (e: any) {
         return [{ success: false, message: e?.message, pluginUrl: text }];
     }

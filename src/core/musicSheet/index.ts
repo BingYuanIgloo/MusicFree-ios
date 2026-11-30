@@ -418,9 +418,11 @@ class MusicSheetClazz implements IInjectable {
             patchData.coverImg = musicList.at(0)?.artwork;
         }
         patchData.worksNum = musicList.length;
-        await this.updateMusicSheetBase(sheetId, {
-            coverImg: musicList.at(0)?.artwork,
-        });
+        // 之前这里拼好了 patchData 却没用，调用时只传了 coverImg：
+        // 删歌后歌单的歌曲数（worksNum）一直不变；而且不管封面是
+        // 不是自定义的 file:// 封面都直接覆盖，删空歌单还会把
+        // 自定义封面清成 undefined。直接传 patchData。
+        await this.updateMusicSheetBase(sheetId, patchData);
 
         await storage.setMusicList(sheetId, musicList.musicList);
         ee.emit("UpdateMusicList", {

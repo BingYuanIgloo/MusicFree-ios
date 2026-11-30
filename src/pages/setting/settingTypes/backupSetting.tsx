@@ -157,7 +157,7 @@ export default function BackupSetting() {
                 try {
                     const url = text.trim();
                     if (url.endsWith(".json") || url.endsWith(".txt")) {
-                        const raw = (await axios.get(text)).data;
+                        const raw = (await axios.get(url)).data;
                         await Backup.resume(raw, resumeMode);
                         Toast.success(t("toast.resumeSuccess"));
                         closePanel();
@@ -186,12 +186,12 @@ export default function BackupSetting() {
             password: password,
         });
 
-        if (!(await client.exists("/MusicFree/MusicFreeBackup.json"))) {
-            Toast.warn(t("toast.backupFileNotFound"));
-            return;
-        }
-
         try {
+            if (!(await client.exists("/MusicFree/MusicFreeBackup.json"))) {
+                Toast.warn(t("toast.backupFileNotFound"));
+                return;
+            }
+
             const resumeData = await client.getFileContents(
                 "/MusicFree/MusicFreeBackup.json",
                 {
