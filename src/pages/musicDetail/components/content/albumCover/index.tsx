@@ -25,11 +25,14 @@ export default function AlbumCover(props: IProps) {
             return {
                 width: rpx(500),
                 height: rpx(500),
+                // Coda: 封面 16pt 圆角（之前是直角）。
+                borderRadius: rpx(32),
             };
         } else {
             return {
                 width: rpx(260),
                 height: rpx(260),
+                borderRadius: rpx(32),
             };
         }
     }, [orientation]);

@@ -73,9 +73,19 @@ export default function (props: IPanelBaseProps) {
     const timerRef = useRef<any>();
     const safeAreaInsets = useSafeAreaInsets();
     const orientation = useOrientation();
+    // 底部弹层总高 = 内容高 + 底部安全区：底边贴住屏幕，backdrop
+    // 盖住 Home Indicator 那条带，不留黑条；打开动画的行程同步加长。
+    const panelTotalHeight = useMemo(
+        () =>
+            orientation === "horizontal"
+                ? height
+                : height + safeAreaInsets.bottom,
+        [orientation, height, safeAreaInsets.bottom],
+    );
     const useAnimatedBase = useMemo(
-        () => (orientation === "horizontal" ? rpx(750) : height),
-        [orientation],
+        () =>
+            orientation === "horizontal" ? rpx(750) : panelTotalHeight,
+        [orientation, panelTotalHeight],
     );
 
     const backHandlerRef = useRef<NativeEventSubscription>();
@@ -185,18 +195,18 @@ export default function (props: IPanelBaseProps) {
                 orientation === "horizontal" ? {
                     height: vh(100) - safeAreaInsets.top,
                     bottom: 0,
-                } : {
-                    // 底部弹层：top 按窗口高度算（顶边位置不变），再加
-                    // bottom: 0——top+bottom 同时指定时 Yoga 会拉伸面板，
-                    // 让它的底边贴住父容器的底边。只写 top 的话，父容器
-                    // 比窗口矮时面板底边会悬在半空、底下露出被遮罩变暗
-                    // 的迷你播放条和底栏（穿模）。positionMethod 为 top
-                    // 的弹层不走这条，保持原样。
-                    // 顶边弹层也减掉底部安全区：之前底边超出屏幕约一个顶
-                    // 部安全区，定时关闭的取消行被裁掉约 8-10pt。
-                    top: positionMethod === "top" ? (Dimensions.get("window").height + safeAreaInsets.top - safeAreaInsets.bottom) - height : Dimensions.get("window").height - height,
-                    bottom: positionMethod === "top" ? undefined : 0,
+                } : positionMethod === "top" ? {
+                    // 顶边弹层保持原样：底边减掉底部安全区，之前底边
+                    // 超出屏幕约一个顶部安全区，定时关闭的取消行被
+                    // 裁掉约 8-10pt。
+                    top: (Dimensions.get("window").height + safeAreaInsets.top - safeAreaInsets.bottom) - height,
                     height: height,
+                } : {
+                    // 只定 bottom + height：之前 top+bottom+height 三者
+                    // 齐写，底边落点交给 Yoga 的优先级规则；现在底边
+                    // 必定贴住父容器底边，不留黑条。高度含底部安全区。
+                    bottom: 0,
+                    height: panelTotalHeight,
                 },
                 {
                     backgroundColor: colors.backdrop,
@@ -266,6 +276,7 @@ const style = StyleSheet.create({
         right: 0,
         borderTopLeftRadius: rpx(28),
         borderTopRightRadius: rpx(28),
+        overflow: "hidden",
         zIndex: 15010,
     },
     // 底部弹层的拖动把手（iOS 底 sheet 的小横条）：拉住它可下拉关闭。

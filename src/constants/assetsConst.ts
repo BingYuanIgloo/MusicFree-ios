@@ -23,6 +23,10 @@ export const ImgAsset = {
         200: require("@/assets/imgs/200x.png"),
     } as any,
     transparentBg: require("@/assets/imgs/transparent-bg.png"),
+    // 进度条小圆点（Coda 样式 16pt accent 圆，颜色已烘进图里：
+    // 原生 Slider 不会对自定义 thumb 图做 tint）。
+    sliderThumbLight: require("@/assets/imgs/slider-thumb-light.png"),
+    sliderThumbDark: require("@/assets/imgs/slider-thumb-dark.png"),
 } as const;
 
 export const B64Asset = {

@@ -19,7 +19,7 @@ function Home() {
     return (
         <SafeAreaView edges={["top"]} style={styles.appWrapper}>
             {/* 底部安全区不留边：留边会在 MusicBar 下方留一条可见的条带（黑条）。
-                与 run58 面板去底边一致；胶囊 MusicBar 自带 marginBottom，
+                与 run58 面板去底边一致；扁平 MusicBar 自带底部安全区内边距，
                 内容不会贴到底边。 */}
             <HomeStatusBar />
             <HorizontalSafeAreaView style={globalStyle.flex1}>

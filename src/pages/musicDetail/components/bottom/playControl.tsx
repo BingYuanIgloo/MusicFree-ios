@@ -1,10 +1,9 @@
-import repeatModeConst from "@/constants/repeatModeConst";
+import repeatModeConst, { MusicRepeatMode } from "@/constants/repeatModeConst";
 import rpx from "@/utils/rpx";
 import React from "react";
-import { InteractionManager, StyleSheet, View } from "react-native";
+import { InteractionManager, Pressable, StyleSheet, View } from "react-native";
 
 import Icon from "@/components/base/icon.tsx";
-import GlassView from "@/components/glassView";
 import { showPanel } from "@/components/panels/usePanel";
 import TrackPlayer, { useMusicState, useRepeatMode } from "@/core/trackPlayer";
 import useOrientation from "@/hooks/useOrientation";
@@ -19,7 +18,10 @@ export default function () {
     const orientation = useOrientation();
     const colors = useColors();
 
-    console.log(repeatMode, repeatModeConst[repeatMode]);
+    // Coda: 循环模式激活时（单曲/随机）图标用 accent 色，列表循环为默认态。
+    const repeatActive =
+        repeatMode === MusicRepeatMode.SINGLE ||
+        repeatMode === MusicRepeatMode.SHUFFLE;
 
     return (
         <>
@@ -32,14 +34,8 @@ export default function () {
                         }
                         : null,
                 ]}>
-                <GlassView
-                    style={StyleSheet.absoluteFill}
-                    tint={colors.placeholder}
-                    fallbackColor={colors.placeholder}
-                    cornerRadius={rpx(50)}
-                />
                 <Icon
-                    color={colors.text}
+                    color={repeatActive ? colors.primary : colors.textSecondary}
                     name={repeatModeConst[repeatMode].icon}
                     size={rpx(56)}
                     onPress={async () => {
@@ -52,27 +48,35 @@ export default function () {
                 <Icon
                     color={colors.text}
                     name={"skip-left"}
-                    size={rpx(56)}
+                    size={rpx(62)}
                     onPress={() => {
                         TrackPlayer.skipToPrevious();
                     }}
                 />
-                <Icon
-                    color={colors.text}
-                    name={musicIsPaused(musicState) ? "play" : "pause"}
-                    size={rpx(96)}
+                {/* Coda 式播放键：accent 实心圆 80pt，白 36pt 图标。
+                    整圆可点（不要只把 onPress 挂在图标字形上）。 */}
+                <Pressable
+                    style={[
+                        style.playButton,
+                        { backgroundColor: colors.primary },
+                    ]}
                     onPress={() => {
                         if (musicIsPaused(musicState)) {
                             TrackPlayer.play();
                         } else {
                             TrackPlayer.pause();
                         }
-                    }}
-                />
+                    }}>
+                    <Icon
+                        color={"#FFFFFF"}
+                        name={musicIsPaused(musicState) ? "play" : "pause"}
+                        size={rpx(70)}
+                    />
+                </Pressable>
                 <Icon
                     color={colors.text}
                     name={"skip-right"}
-                    size={rpx(56)}
+                    size={rpx(62)}
                     onPress={() => {
                         TrackPlayer.skipToNext();
                     }}
@@ -92,14 +96,25 @@ export default function () {
 
 const style = StyleSheet.create({
     wrapper: {
+        // Coda 式扁平控制行：无白色胶囊底、无圆角、无玻璃。
         width: "100%",
-        marginTop: rpx(36),
-        height: rpx(100),
+        marginTop: rpx(24),
+        height: rpx(160),
         flexDirection: "row",
         justifyContent: "space-around",
         alignItems: "center",
-        // 液态玻璃条：底色透明、玻璃层做背景（着色=它自己的中性色）。
         backgroundColor: "transparent",
-        borderRadius: rpx(50),
+    },
+    playButton: {
+        width: rpx(154),
+        height: rpx(154),
+        borderRadius: rpx(77),
+        alignItems: "center",
+        justifyContent: "center",
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 4,
     },
 });

@@ -8,31 +8,27 @@ import useColors from "@/hooks/useColors";
 import Icon from "@/components/base/icon";
 import ThemeText from "@/components/base/themeText";
 import GlassView from "@/components/glassView";
-import { panelInfoStore } from "@/components/panels/usePanel";
 
 /**
  * 底栏（替代原来的左侧抽屉）。
  * 两个主界面：首页（音乐）和我的（设置/插件，全屏页）。
  * 用 stack 的 navigate 切界面：目标已在栈里就回到它，不会重复压栈。
  * 不引入 @react-navigation/bottom-tabs（没装，避免改 yarn.lock）。
+ *
+ * Coda remodel: 面板打开时不再把底栏卸载——面板是不透明、贴底的，
+ * 本来就盖住底栏；卸载会让首页内容区突然变高、列表跳动。
  */
 export default function BottomTabBar() {
     const navigate = useNavigate();
     const route = useRoute();
     const colors = useColors();
     const insets = useSafeAreaInsets();
-    // 面板打开时把底栏藏起来：面板底边若没盖住屏幕底部，
-    // 底栏会在面板下面露出来（穿模）。面板关了再显示。
-    const panelInfoState = panelInfoStore.useValue();
 
     const isHome = route.name === ROUTE_PATH.HOME;
     const isMine = route.name === ROUTE_PATH.MINE;
 
     const tabBarColor =
         colors.tabBar ?? colors.pageBackground ?? "#fafafa";
-    if (panelInfoState.name) {
-        return null;
-    }
     return (
         <View
             style={[

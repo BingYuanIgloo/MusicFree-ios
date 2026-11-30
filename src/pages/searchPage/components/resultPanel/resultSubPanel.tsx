@@ -110,9 +110,8 @@ function ResultSubPanel(props: IResultSubPanelProps) {
                             numberOfLines={1}
                             style={{
                                 width: rpx(140),
-                                fontWeight: focused
-                                    ? fontWeightConst.bolder
-                                    : fontWeightConst.medium,
+                                // 一个字重：之前聚焦 800/非聚焦 500，切 tab 时标签宽度变化会让栏跳。主要靠颜色区分。
+                                fontWeight: fontWeightConst.semibold,
                                 color,
                                 textAlign: "center",
                             }}>

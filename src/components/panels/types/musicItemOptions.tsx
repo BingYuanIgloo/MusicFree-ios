@@ -18,6 +18,7 @@ import {
 import { ROUTE_PATH } from "@/core/router";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useColors from "@/hooks/useColors";
 import PanelBase from "../base/panelBase";
 import { FlatList } from "react-native-gesture-handler";
 import musicHistory from "@/core/musicHistory";
@@ -58,6 +59,7 @@ interface IOption {
 
 export default function MusicItemOptions(props: IMusicItemOptionsProps) {
     const { musicItem, musicSheet, from } = props ?? {};
+    const colors = useColors();
     const { t } = useI18N();
 
     const safeAreaInsets = useSafeAreaInsets();
@@ -299,6 +301,9 @@ export default function MusicItemOptions(props: IMusicItemOptionsProps) {
                                 style.listWrapper,
                                 {
                                     marginBottom: 0,
+                                    // 列表自身带底色：顶部/底部回弹时露出
+                                    // 的区域是 backdrop 色，不是遮罩黑。
+                                    backgroundColor: colors.backdrop,
                                 },
                             ]}
                             keyExtractor={_ => _.title}

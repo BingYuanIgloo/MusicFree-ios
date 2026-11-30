@@ -7,7 +7,6 @@ import useColors from "@/hooks/useColors";
 import ThemeText from "@/components/base/themeText";
 import Color from "color";
 import Icon from "@/components/base/icon.tsx";
-import GlassView from "@/components/glassView";
 import { useI18N } from "@/core/i18n";
 
 // todo icon: = musicFree(引入自定义字体 居中) search
@@ -23,8 +22,8 @@ export default function NavBar() {
                 style={[
                     styles.searchBar,
                     {
-                        // 底色改透明，玻璃层做背景（着色=它自己的颜色）。
-                        backgroundColor: "transparent",
+                        // Coda 式扁平搜索框：placeholder 底色、无玻璃胶囊。
+                        backgroundColor: colors.placeholder,
                     },
                 ]}
                 accessible
@@ -32,12 +31,6 @@ export default function NavBar() {
                 onPress={() => {
                     navigation.navigate(ROUTE_PATH.SEARCH_PAGE);
                 }}>
-                <GlassView
-                    style={StyleSheet.absoluteFill}
-                    tint={colors.placeholder}
-                    fallbackColor={colors.placeholder}
-                    cornerRadius={rpx(36)}
-                />
                 <Icon
                     accessible={false}
                     name="magnifying-glass"
@@ -71,7 +64,7 @@ const styles = StyleSheet.create({
         flex: 1,
         height: "72%",
         maxHeight: rpx(64),
-        borderRadius: rpx(36),
+        borderRadius: rpx(20),
         paddingHorizontal: rpx(20),
     },
     text: {

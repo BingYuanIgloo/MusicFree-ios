@@ -3,7 +3,6 @@ import Icon from "@/components/base/icon.tsx";
 import IconButton from "@/components/base/iconButton";
 import Input from "@/components/base/input";
 import Button from "@/components/base/textButton.tsx";
-import GlassView from "@/components/glassView";
 import { iconSizeConst } from "@/constants/uiConst";
 import { useI18N } from "@/core/i18n";
 import useColors from "@/hooks/useColors";
@@ -77,13 +76,11 @@ export default function NavBar() {
 
     return (
         <AppBar containerStyle={style.appbar} contentStyle={style.appbar}>
-            <View style={style.searchBarContainer}>
-                <GlassView
-                    style={StyleSheet.absoluteFill}
-                    tint={colors.placeholder}
-                    fallbackColor={colors.placeholder}
-                    cornerRadius={rpx(64)}
-                />
+            <View
+                style={[
+                    style.searchBarContainer,
+                    { backgroundColor: colors.placeholder },
+                ]}>
                 <Icon
                     name="magnifying-glass"
                     color={hintTextColor}
@@ -132,7 +129,7 @@ export default function NavBar() {
             <Button
                 style={[style.button]}
                 hitSlop={0}
-                fontColor={"appBarText"}
+                fontColor={"primary"}
                 onPress={onSearchSubmit}>
                 {t("common.search")}
             </Button>
@@ -155,12 +152,13 @@ const style = StyleSheet.create({
         flex: 1,
         flexDirection: "row",
         alignItems: "center",
+        // Coda 式圆矩形搜索框（之前是玻璃胶囊，圆角 64）。
+        borderRadius: rpx(20),
     },
     searchBar: {
         minWidth: rpx(375),
         flex: 1,
         paddingHorizontal: rpx(64),
-        borderRadius: rpx(64),
         height: rpx(64),
         maxHeight: rpx(64),
         alignItems: "center",

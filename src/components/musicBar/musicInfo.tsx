@@ -1,11 +1,9 @@
 import React, { memo, useLayoutEffect, useMemo } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import rpx from "@/utils/rpx";
 import FastImage from "../base/fastImage";
 import { ImgAsset } from "@/constants/assetsConst";
-import Color from "color";
 import ThemeText from "../base/themeText";
-import useColors from "@/hooks/useColors";
 import { ROUTE_PATH, useNavigate } from "@/core/router";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import TrackPlayer, { usePlayList } from "@/core/trackPlayer";
@@ -26,7 +24,6 @@ interface IBarMusicItemProps {
 }
 function _BarMusicItem(props: IBarMusicItemProps) {
     const { musicItem, activeIndex, transformSharedValue } = props;
-    const colors = useColors();
     const safeAreaInsets = useSafeAreaInsets();
 
     const animatedStyles = useAnimatedStyle(() => {
@@ -44,7 +41,7 @@ function _BarMusicItem(props: IBarMusicItemProps) {
             style={[
                 styles.container,
                 {
-                    paddingLeft: rpx(24) + safeAreaInsets.left,
+                    paddingLeft: safeAreaInsets.left,
                 },
                 animatedStyles,
             ]}>
@@ -53,25 +50,25 @@ function _BarMusicItem(props: IBarMusicItemProps) {
                 source={musicItem.artwork}
                 placeholderSource={ImgAsset.albumDefault}
             />
-            <Text
-                ellipsizeMode="tail"
-                accessible={false}
-                style={styles.textWrapper}
-                numberOfLines={1}>
-                <ThemeText fontSize="content" fontColor="musicBarText">
+            {/* Coda 式两行：标题一行、歌手一行（之前是一行 "标题 - 歌手"）。 */}
+            <View style={styles.textWrapper}>
+                <ThemeText
+                    fontSize="content"
+                    fontColor="musicBarText"
+                    fontWeight="semibold"
+                    numberOfLines={1}>
                     {musicItem?.title}
                 </ThemeText>
-                {musicItem?.artist && (
+                {musicItem?.artist ? (
                     <ThemeText
                         fontSize="description"
-                        color={Color(colors.musicBarText)
-                            .alpha(0.6)
-                            .toString()}>
-                        {" "}
-                        -{musicItem.artist}
+                        fontColor="textSecondary"
+                        numberOfLines={1}
+                        style={styles.artist}>
+                        {musicItem.artist}
                     </ThemeText>
-                )}
-            </Text>
+                ) : null}
+            </View>
         </Animated.View>
     );
 }
@@ -91,13 +88,18 @@ const styles = StyleSheet.create({
         position: "absolute",
     },
     textWrapper: {
-        flexGrow: 1,
-        flexShrink: 1,
+        flex: 1,
+        justifyContent: "center",
+    },
+    artist: {
+        marginTop: rpx(4),
+        fontSize: rpx(25),
     },
     artworkImg: {
-        width: rpx(96),
-        height: rpx(96),
-        borderRadius: rpx(48),
+        // Coda: 44pt 封面、6pt 圆角（之前是 50pt 圆形）。
+        width: rpx(84),
+        height: rpx(84),
+        borderRadius: rpx(12),
         marginRight: rpx(24),
     },
 });

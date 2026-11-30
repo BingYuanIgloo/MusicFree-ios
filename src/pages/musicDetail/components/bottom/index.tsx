@@ -1,22 +1,13 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
-import rpx from "@/utils/rpx";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import SeekBar from "./seekBar";
 import PlayControl from "./playControl";
-import useOrientation from "@/hooks/useOrientation";
 
 export default function Bottom() {
-    const orientation = useOrientation();
+    const insets = useSafeAreaInsets();
     return (
-        <View
-            style={[
-                style.wrapper,
-                orientation === "horizontal"
-                    ? {
-                        height: rpx(156),
-                    }
-                    : undefined,
-            ]}>
+        <View style={[style.wrapper, { paddingBottom: insets.bottom }]}>
             <SeekBar />
             <PlayControl />
         </View>
@@ -25,7 +16,7 @@ export default function Bottom() {
 
 const style = StyleSheet.create({
     wrapper: {
+        // 高度由内容撑起（之前写死 rpx(240)，新版控制行更高会溢出）。
         width: "100%",
-        height: rpx(240),
     },
 });

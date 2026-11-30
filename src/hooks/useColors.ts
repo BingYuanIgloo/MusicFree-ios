@@ -43,7 +43,11 @@ export default function useColors() {
     const cColors: CustomizedColors = useMemo(() => {
         return {
             ...colors,
-            textSecondary: Color(colors.text).alpha(0.7).toString(),
+            // 主题里已写明 textSecondary（Coda #8E8E93）就用主题值；
+            // 旧自定义主题没写时再按文字色推导。
+            textSecondary:
+                colors.textSecondary ??
+                Color(colors.text).alpha(0.7).toString(),
             // @ts-ignore
             background: colors.pageBackground ?? colors.background,
         };

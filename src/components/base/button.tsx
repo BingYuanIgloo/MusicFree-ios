@@ -38,7 +38,7 @@ export function Button(props: {
                 style={StyleSheet.absoluteFill}
                 tint={bgColor}
                 fallbackColor={bgColor}
-                cornerRadius={rpx(8)}
+                cornerRadius={rpx(16)}
             />
             <ThemeText color={type === "normal" ? undefined : "white"}>
                 {text}
@@ -49,7 +49,8 @@ export function Button(props: {
 
 const styles = StyleSheet.create({
     bottomBtn: {
-        borderRadius: rpx(8),
+        // Coda: 按钮圆角 8pt（之前 4pt）。
+        borderRadius: rpx(16),
         flexShrink: 0,
         justifyContent: "center",
         alignItems: "center",

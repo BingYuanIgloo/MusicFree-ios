@@ -115,7 +115,7 @@ export default function Body(props: IBodyProps) {
             style={[
                 style.playList,
                 {
-                    paddingBottom: 0,
+                    backgroundColor: colors.backdrop,
                 },
             ]}>
             <FlashList
@@ -127,6 +127,11 @@ export default function Body(props: IBodyProps) {
                 data={playList}
                 initialScrollIndex={initIndex}
                 renderItem={renderItem}
+                // 底边留出安全区 + 背景盖满：拉到底时最后一条不贴底边，
+                // 回弹露出的区域是 backdrop 色，不是遮罩黑。
+                contentContainerStyle={{
+                    paddingBottom: safeAreaInsets.bottom,
+                }}
             />
         </View>
     );

@@ -12,6 +12,8 @@ import ListEmpty from "@/components/base/listEmpty";
 import ListFooter from "@/components/base/listFooter";
 import { FlashList } from "@shopify/flash-list";
 import { useI18N } from "@/core/i18n";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useColors from "@/hooks/useColors";
 
 interface ILyricListWrapperProps {
     route: {
@@ -33,6 +35,8 @@ const ITEM_HEIGHT = rpx(120);
 function LyricListImpl(props: ILyricListProps) {
     const data = props.data;
     const searchState = data?.state ?? RequestStateCode.IDLE;
+    const safeAreaInsets = useSafeAreaInsets();
+    const colors = useColors();
 
     const { t } = useI18N();
 
@@ -41,6 +45,11 @@ function LyricListImpl(props: ILyricListProps) {
     ) : (
         <FlashList
             estimatedItemSize={ITEM_HEIGHT}
+            // 底边留出安全区 + 背景盖满：拉到底时不露遮罩黑。
+            contentContainerStyle={{
+                paddingBottom: safeAreaInsets.bottom,
+                backgroundColor: colors.backdrop,
+            }}
             renderItem={({ item }) => (
                 <LyricItem
                     lyricItem={item}

@@ -20,6 +20,7 @@ import { getDocumentAsync } from "expo-document-picker";
 import { readAsStringAsync } from "expo-file-system";
 import { FlatList } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import useColors from "@/hooks/useColors";
 import PanelBase from "../base/panelBase";
 import { useI18N } from "@/core/i18n";
 
@@ -41,6 +42,7 @@ export default function MusicItemLyricOptions(
     props: IMusicItemLyricOptionsProps,
 ) {
     const { musicItem } = props ?? {};
+    const colors = useColors();
 
     const safeAreaInsets = useSafeAreaInsets();
     const { t } = useI18N();
@@ -224,6 +226,9 @@ export default function MusicItemLyricOptions(
                                 style.listWrapper,
                                 {
                                     marginBottom: 0,
+                                    // 列表自身带底色：回弹时露出的区域是
+                                    // backdrop 色，不是遮罩黑。
+                                    backgroundColor: colors.backdrop,
                                 },
                             ]}
                             keyExtractor={_ => _.title}

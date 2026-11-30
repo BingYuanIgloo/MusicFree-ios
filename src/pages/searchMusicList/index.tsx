@@ -77,7 +77,10 @@ export default function SearchMusicList() {
             <AppBar>
                 <Input
                     ref={inputRef}
-                    style={style.searchBar}
+                    style={[
+                        style.searchBar,
+                        { backgroundColor: colors.placeholder },
+                    ]}
                     fontColor={colors.appBarText}
                     placeholder={t("searchMusicList.searchPlaceHolder")}
                     accessible
@@ -101,7 +104,9 @@ const style = StyleSheet.create({
     searchBar: {
         minWidth: rpx(375),
         flex: 1,
-        borderRadius: rpx(64),
+        // Coda 式圆角矩形搜索框（之前是胶囊，圆角 64）。
+        borderRadius: rpx(20),
+        paddingHorizontal: rpx(24),
         height: rpx(64),
         fontSize: rpx(32),
     },
