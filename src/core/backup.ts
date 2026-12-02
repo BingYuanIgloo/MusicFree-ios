@@ -124,6 +124,12 @@ async function resume(
         message?: string;
     }> = [];
     for (const _ of plugins ?? []) {
+        // 每轮都重新取一次已装列表：本轮刚装好的插件，后面再遇到
+        // 同源条目要认出来，否则快照是旧的会重复装/误判。
+        // （之前这行声明在下面的 try 之后：try 里用的 validPlugins
+        // 命中暂时性死区，每轮都抛 ReferenceError 被 catch 吞掉，
+        // “已安装就跳过”从没真正跑通过，恢复每次都重装全部插件。）
+        const validPlugins = PluginManager.getEnabledPlugins();
         // 校验是否安装过: 同源且本地版本更高就忽略掉。
         // compare() 碰到不规范版本号会抛错，之前这段在 try/catch 外面，
         // 一个坏版本就中断整个恢复（只恢复了前几条、速度还显得快）。
@@ -145,9 +151,6 @@ async function resume(
         if (alreadyInstalled) {
             continue;
         }
-        // 每轮都重新取一次已装列表：本轮刚装好的插件，后面再遇到
-        // 同源条目要认出来，否则快照是旧的会重复装/误判。
-        const validPlugins = PluginManager.getEnabledPlugins();
         // 安装失败重试一次（临时网络抖动很常见），两次都失败才记失败。
         let lastError: any = null;
         let installed = false;
@@ -181,7 +184,9 @@ async function resume(
     }
 
     /** 恢复歌单 */
-    const resumeMusicSheets = await MusicSheet.resumeSheets(musicSheets, resumeMode);
+    // 备份文件里没有 musicSheets 键时是 undefined：resumeSheets
+    // 直接读 sheets.length 会抛错，整个恢复失败。缺省当作空歌单。
+    const resumeMusicSheets = await MusicSheet.resumeSheets(musicSheets ?? [], resumeMode);
 
     return [...resumeResults, resumeMusicSheets];
 }

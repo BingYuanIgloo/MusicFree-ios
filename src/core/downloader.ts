@@ -296,7 +296,12 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
                 await mkdirR(folder);
             }
         } catch (e: any) {
-            this.emit(DownloaderEvent.DownloadTaskError, DownloadFailReason.NoWritePermission, musicItem, e);
+            // 必须把任务标成 Error 并把计数减回去（markTaskAsError
+            // 自己也会发 DownloadTaskError，不会重复发）：
+            // 之前这里只 emit 就 return，downloadingCount 漏 +1、
+            // 任务永远卡在 Preparing，槽漏满就再也启动不了新任务。
+            this.markTaskAsError(musicItem, DownloadFailReason.NoWritePermission, e);
+            this.downloadNextPendingTask();
             return;
         }
 
@@ -388,7 +393,10 @@ class Downloader extends EventEmitter<IEvents> implements IInjectable {
         }
 
         // 清理工作
-        await unlink(cacheDownloadPath);
+        // 缓存文件可能根本不存在（下载还没建出来就失败了）：
+        // 之前这里不带 .catch，unlink 一抛错就逃出去，结尾的
+        // downloadNextPendingTask() 被跳过，队列卡住。
+        await unlink(cacheDownloadPath).catch(() => {});
         await unlink(placeholderPath).catch(() => {});
         this.downloadNextPendingTask();
 

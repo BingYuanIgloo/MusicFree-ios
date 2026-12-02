@@ -32,6 +32,20 @@ import delay from "@/utils/delay";
 const pluginsAtom = atom<Plugin[]>([]);
 const pluginCacheStore = getOrCreateMMKV("plugin.cache");
 
+/** compare() 碰到空/不规范版本号会抛错：当作“旧版不比新版新”，
+ * 继续安装流程。备份恢复里同样的坑已经在 backup.ts 修过，
+ * 这里两个安装入口之前没包：版本为空的插件更新/重装会直接失败。 */
+function isNewerVersion(
+    oldVersion: string | undefined,
+    newVersion: string | undefined,
+): boolean {
+    try {
+        return compare(oldVersion ?? "", newVersion ?? "", ">");
+    } catch {
+        return false;
+    }
+}
+
 const ee = new EventEmitter<{
     "order-updated": () => void;
     "enabled-updated": (pluginName: string, enabled: boolean) => void;
@@ -117,15 +131,28 @@ class PluginManager implements IPluginManager, IInjectable {
                         ) &&
                         pluginCacheStore.contains(pluginFileItem.path)
                     ) {
-                        isLazyLoad = true;
                         const lazyProps = safeParse(pluginCacheStore.getString(pluginFileItem.path));
-                        lazyProps.loadFuncCode = async () =>
-                            await readFile(pluginFileItem.path, "utf8");
-                        plugin = new Plugin(
-                            null,
-                            pluginFileItem.path,
-                            lazyProps,
-                        );
+                        if (lazyProps) {
+                            isLazyLoad = true;
+                            lazyProps.loadFuncCode = async () =>
+                                await readFile(pluginFileItem.path, "utf8");
+                            plugin = new Plugin(
+                                null,
+                                pluginFileItem.path,
+                                lazyProps,
+                            );
+                        } else {
+                            // 缓存损坏（safeParse 返回 null）：之前这里直接对
+                            // null 挂 loadFuncCode 抛 TypeError，整个 setup()
+                            // 抛错、全部插件加载失败，且每次启动都一样。
+                            // 删掉坏缓存，走下面读文件的正常流程。
+                            pluginCacheStore.delete(pluginFileItem.path);
+                            const funcCode = await readFile(
+                                pluginFileItem.path,
+                                "utf8",
+                            );
+                            plugin = new Plugin(funcCode, pluginFileItem.path);
+                        }
                     } else {
                         const funcCode = await readFile(
                             pluginFileItem.path,
@@ -155,7 +182,11 @@ class PluginManager implements IPluginManager, IInjectable {
                     const plugin = allPlugins[i];
 
                     if (plugin.state === PluginState.Initializing) {
-                        await plugin.ensureMounted();
+                        // 单个插件挂载失败不能中断后面的：之前一个抛错，
+                        // 整个循环中止，排在后面的插件永远停在 Initializing。
+                        try {
+                            await plugin.ensureMounted();
+                        } catch {}
                         this.updatePluginCache(plugin);
                     }
                 }
@@ -214,10 +245,9 @@ class PluginManager implements IPluginManager, IInjectable {
             );
             if (oldVersionPlugin && !config?.notCheckVersion) {
                 if (
-                    compare(
-                        oldVersionPlugin.instance.version ?? "",
-                        plugin.instance.version ?? "",
-                        ">",
+                    isNewerVersion(
+                        oldVersionPlugin.instance.version,
+                        plugin.instance.version,
                     )
                 ) {
                     return {
@@ -307,10 +337,9 @@ class PluginManager implements IPluginManager, IInjectable {
                 );
                 if (oldVersionPlugin && !config?.notCheckVersion) {
                     if (
-                        compare(
-                            oldVersionPlugin.instance.version ?? "",
-                            plugin.instance.version ?? "",
-                            ">",
+                        isNewerVersion(
+                            oldVersionPlugin.instance.version,
+                            plugin.instance.version,
                         )
                     ) {
                         return {
